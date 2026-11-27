@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Command Centre Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              850: '#151e2e',
+              950: '#0a0f1a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight leading-none">Command Centre</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" id="currentDate"></p>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-slate-100 dark:bg-slate-850 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto max-w-full" id="mainNav">
+        <button data-tab="overview" class="tab-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+          Overview
+        </button>
+        <button data-tab="gems" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+          Gems
+        </button>
+        <button data-tab="apps" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+          Apps
+        </button>
+        <button data-tab="tasks" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+          Tasks
+        </button>
+        <button data-tab="uk-map" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span> UK Map
+        </button>
+        <button data-tab="irl-map" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ireland Map
+        </button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openToolModal()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-3.5 py-1.5 rounded-lg shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          <span class="hidden sm:inline">Add Item</span>
+        </button>
+        <button onclick="exportData()" title="Export Backup JSON" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </button>
+        <label title="Import Backup JSON" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+        </label>
+        <button onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+
+    <!-- Left / Primary Content Area -->
+    <main class="flex-1 min-w-0">
+
+      <!-- TAB 1: OVERVIEW (Live Firebase Synced Transport Boards + Live Chronological Customer Loads) -->
+      <section id="tab-overview" class="tab-panel space-y-6">
+        
+        <!-- Section 1: What is Available (UK & Ireland Transport Boards) -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-bold flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                What is Available
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Live crew fleet locations &amp; active load offers synced directly from your UK &amp; All-Ireland transport boards</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="syncAvailabilityBoards(true)" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Refresh Boards">
+                ↻ Sync Boards
+              </button>
+              <button onclick="switchTab('uk-map')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 transition-colors">
+                Open UK Map →
+              </button>
+              <button onclick="switchTab('irl-map')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors">
+                Open Ireland Map →
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            
+            <!-- UK Transport Board Card -->
+            <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-slate-50/70 dark:bg-slate-950/80 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                    <h3 class="text-sm font-bold">UK Transport Board</h3>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span id="ukBoardSyncBadge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">Connecting...</span>
+                    <a href="https://leebyrne-ux.github.io/UK-Availability-Map/" target="_blank" rel="noopener" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" title="Open UK Map in New Window">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                  </div>
+                </div>
+
+                <div id="ukBoardContent" class="pt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              </div>
+
+              <button onclick="switchTab('uk-map')" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                Launch Interactive UK Map
+                <span>→</span>
+              </button>
+            </div>
+
+            <!-- All-Ireland Board Card -->
+            <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-slate-50/70 dark:bg-slate-950/80 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <h3 class="text-sm font-bold">All-Ireland Board</h3>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span id="irlBoardSyncBadge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Connecting...</span>
+                    <a href="https://leebyrne-ux.github.io/Irl-Availability-Map/" target="_blank" rel="noopener" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" title="Open Ireland Map in New Window">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                  </div>
+                </div>
+
+                <div id="irlBoardContent" class="pt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              </div>
+
+              <button onclick="switchTab('irl-map')" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                Launch Interactive Ireland Map
+                <span>→</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Section 2: What's on Offer (Live Chronological Customer Loads Synced from Google Sheet) -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h2 class="text-lg font-bold">What's on Offer — Customer Availability</h2>
+                <span id="customerLoadsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">0 Available</span>
+                <span id="customerLoadsSyncStatus" class="text-[11px] text-slate-400">• Connecting to Google Sheet...</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Live backup customer load offers ordered chronologically by collection date</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="syncCustomerLoads(true)" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Sync Customer Loads">
+                ↻ Sync
+              </button>
+              <button onclick="openAppRunner('app-customer-loads')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors flex items-center gap-1.5">
+                Open Customer Loads App
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Chronological Customer Loads Table -->
+          <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-3.5 w-44">Collection / Delivery</th>
+                  <th class="py-2.5 px-3.5">Customer</th>
+                  <th class="py-2.5 px-3.5">Loading From</th>
+                  <th class="py-2.5 px-3.5">Delivery To</th>
+                  <th class="py-2.5 px-3.5 w-24 text-right">Region</th>
+                </tr>
+              </thead>
+              <tbody id="overviewCustomerLoadsBody" class="divide-y divide-slate-200/70 dark:divide-slate-800/80 text-xs">
+                <!-- Populated dynamically via syncCustomerLoads() -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- TAB 2: GEMS -->
+      <section id="tab-gems" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold">Custom Gems</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Your specialized AI assistants and prompt workflows</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="searchGems" oninput="renderTools()" placeholder="Filter Gems..." class="text-sm px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
+            <button onclick="openToolModal('gem')" class="text-sm font-medium px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white">+ New Gem</button>
+          </div>
+        </div>
+        <div id="gemsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: APPS (With In-Hub Embedded App Runner) -->
+      <section id="tab-apps" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold">Web Apps &amp; Tools</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Run your Streamlit tools and web apps directly inside the Command Centre</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="searchApps" oninput="renderTools()" placeholder="Filter Apps..." class="text-sm px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
+            <button onclick="openToolModal('app')" class="text-sm font-medium px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white">+ New App</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" id="appSwitcherBar"></div>
+
+        <div id="embeddedAppWorkspace" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-950/70">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              <h3 id="activeAppTitle" class="text-sm font-bold">Customer Availability &amp; Loads</h3>
+              <span id="activeAppTag" class="text-[11px] px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Operations</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="reloadIframe('mainAppFrame')" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                ↻ Reload App
+              </button>
+              <a id="activeAppExternalLink" href="https://leebyrne-ux.github.io/Customer-Availability/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
+                New Tab
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            </div>
+          </div>
+          <iframe id="mainAppFrame" src="https://leebyrne-ux.github.io/Customer-Availability/" class="w-full h-[720px] border-0 bg-white dark:bg-slate-950" title="Embedded Application"></iframe>
+        </div>
+
+        <div class="pt-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">All Saved Apps</h3>
+          <div id="appsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TASKS (Daily Operations Checklist + General Backlog) -->
+      <section id="tab-tasks" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-xl font-bold">Daily Operations Checklist</h2>
+                <span id="dailyProgressBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">0 / 0 Done</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Daily checks, Customs compliance, and Friday weekly bookings</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openChecklistModal()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
+                + Add Check
+              </button>
+              <button onclick="resetDailyChecklist()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Clear Completed By & Notes for a fresh day">
+                ↻ Reset Day
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden my-4">
+            <div id="dailyProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-850 p-1 rounded-xl" id="checklistSectionFilters">
+              <button onclick="setChecklistFilter('ALL')" data-sec="ALL" class="sec-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">All</button>
+              <button onclick="setChecklistFilter('Daily')" data-sec="Daily" class="sec-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">Daily</button>
+              <button onclick="setChecklistFilter('Customs')" data-sec="Customs" class="sec-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">Customs</button>
+              <button onclick="setChecklistFilter('Friday')" data-sec="Friday" class="sec-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">Friday</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <select id="filterStaffSelect" onchange="renderChecklist()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none">
+                <option value="ALL">All Staff</option>
+                <option value="UNASSIGNED">Unassigned</option>
+                <option value="CM">CM</option>
+                <option value="CP">CP</option>
+                <option value="LB">LB</option>
+                <option value="PB">PB</option>
+                <option value="SW">SW</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" id="hideCompletedToggle" onchange="renderChecklist()" class="rounded text-indigo-600" />
+                Hide Completed
+              </label>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-3 w-28">Time Window</th>
+                  <th class="py-2.5 px-3">Task</th>
+                  <th class="py-2.5 px-3 w-28">Assigned To</th>
+                  <th class="py-2.5 px-3 w-32">Completed By</th>
+                  <th class="py-2.5 px-3 w-48 sm:w-64">Notes</th>
+                  <th class="py-2.5 px-2 w-10"></th>
+                </tr>
+              </thead>
+              <tbody id="dailyChecklistBody" class="divide-y divide-slate-200/70 dark:divide-slate-800/80 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold">Ad-Hoc Tasks &amp; Backlog</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">"I'll get to this" — one-off items, build ideas, and follow-ups</p>
+            </div>
+          </div>
+
+          <form onsubmit="addTask(event)" class="flex flex-col sm:flex-row gap-2 mb-4">
+            <input type="text" id="newTaskInput" required placeholder="Add a one-off task..." class="flex-1 text-sm px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
+            <select id="newTaskTag" class="text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none">
+              <option value="Next Up">Next Up</option>
+              <option value="Build / Dev">Build / Dev</option>
+              <option value="What's on Offer">What's on Offer</option>
+              <option value="Someday">Someday</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors">Add Task</button>
+          </form>
+
+          <div id="tasksList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: UK AVAILABILITY MAP -->
+      <section id="tab-uk-map" class="tab-panel hidden">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm flex flex-col h-[calc(100vh-8.5rem)]">
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+              <h2 class="font-bold text-sm">UK Availability Map</h2>
+            </div>
+            <a href="https://leebyrne-ux.github.io/UK-Availability-Map/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+              Open Fullscreen Tab
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+          <iframe src="https://leebyrne-ux.github.io/UK-Availability-Map/" class="w-full flex-1 border-0" title="UK Availability Map"></iframe>
+        </div>
+      </section>
+
+      <!-- TAB 6: IRELAND AVAILABILITY MAP -->
+      <section id="tab-irl-map" class="tab-panel hidden">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm flex flex-col h-[calc(100vh-8.5rem)]">
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <h2 class="font-bold text-sm">Ireland Availability Map</h2>
+            </div>
+            <a href="https://leebyrne-ux.github.io/Irl-Availability-Map/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+              Open Fullscreen Tab
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+          <iframe src="https://leebyrne-ux.github.io/Irl-Availability-Map/" class="w-full flex-1 border-0" title="Ireland Availability Map"></iframe>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Right Compact Sidebar: 1. Active Focus -> 2. Customs Watchlist -> 3. Quick Notes -->
+    <aside class="w-full lg:w-80 xl:w-88 shrink-0 space-y-4">
+      
+      <!-- 1. Compact Active Focus Widget -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Active Focus
+          </h3>
+          <button onclick="switchTab('tasks')" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline">Daily Checks</button>
+        </div>
+
+        <form onsubmit="addFocusItem(event)" class="flex gap-1.5 mb-3">
+          <input type="text" id="focusInput" placeholder="Pin a priority..." class="flex-1 text-xs px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
+          <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-xs font-medium">+</button>
+        </form>
+
+        <ul id="focusList" class="space-y-1.5 text-xs"></ul>
+      </div>
+
+      <!-- 2. Customs Watchlist (Live Auto-Synced from PBN Checker) -->
+      <div class="bg-white dark:bg-slate-900 border border-rose-500/30 dark:border-rose-500/30 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            Customs Watchlist
+          </h3>
+          <div class="flex items-center gap-1.5">
+            <button onclick="syncWatchlistFromGitHub(true)" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Refresh from PBN Checker">
+              ↻ Sync
+            </button>
+            <span id="watchlistCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500">0 Active</span>
+          </div>
+        </div>
+
+        <p id="pbnSyncStatus" class="text-[10px] text-slate-400 mb-2.5">Connecting to PBN Checker...</p>
+
+        <div id="watchlistItems" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-[11px] text-slate-400">Auto-synced via PBN Check</span>
+          <button onclick="openAppRunner('app-pbn')" class="text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:underline">
+            Open PBN Check →
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Quick Notes / Scratchpad (Pinboard) -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            Quick Notes (Pinboard)
+          </h3>
+          <span id="pinSavedBadge" class="text-[10px] text-emerald-500 opacity-0 transition-opacity">Saved</span>
+        </div>
+        <textarea id="pinboardNotes" rows="5" oninput="savePinboard()" placeholder="Sticky note scratchpad for handover notes, driver numbers, or reminders..." class="w-full text-xs leading-relaxed p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500 resize-y"></textarea>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- MODALS -->
+  <div id="toolModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h3 id="toolModalTitle" class="text-lg font-bold mb-4">Add Gem or App</h3>
+      <form onsubmit="saveTool(event)" class="space-y-3.5">
+        <input type="hidden" id="toolId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Type</label>
+          <select id="toolType" class="w-full text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <option value="app">App (Runs inside Command Centre)</option>
+            <option value="gem">Gem (AI Assistant)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Name</label>
+          <input type="text" id="toolName" required placeholder="e.g., CLDN Manifest Check" class="w-full text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">URL</label>
+          <input type="url" id="toolUrl" required placeholder="https://..." class="w-full text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Category / Tag</label>
+          <input type="text" id="toolTag" placeholder="e.g., Customs, Operations, Coverage" class="w-full text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Short Description</label>
+          <textarea id="toolDesc" rows="2" placeholder="What does this do?" class="w-full text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="closeToolModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="checklistModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-lg font-bold mb-4">Add Daily Checklist Row</h3>
+      <form onsubmit="saveNewChecklistItem(event)" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Section</label>
+            <select id="chkSection" class="w-full text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <option value="Daily">Daily</option>
+              <option value="Customs">Customs</option>
+              <option value="Friday">Friday</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Time Window</label>
+            <input type="text" id="chkTime" required placeholder="e.g., 1400 - 1600" class="w-full text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Task Description</label>
+          <input type="text" id="chkTask" required placeholder="e.g., Check ferry manifest updates" class="w-full text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Assigned To</label>
+            <select id="chkAssigned" class="w-full text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <option value="">—</option>
+              <option value="CM">CM</option>
+              <option value="CP">CP</option>
+              <option value="LB">LB</option>
+              <option value="PB">PB</option>
+              <option value="SW">SW</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Priority Highlight</label>
+            <select id="chkPriority" class="w-full text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <option value="normal">Standard</option>
+              <option value="urgent">Urgent / Critical</option>
+              <option value="haz">HAZ / Warning</option>
+              <option value="new">New Check</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="closeChecklistModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white">Add Row</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // LIVE DATA ENDPOINTS (PBN Watchlist + UK/IRL Firebase + Customer Loads Sheet)
+    // =========================================================================
+    const PBN_GITHUB_USER         = "leebyrne-ux";
+    const PBN_GITHUB_REPO         = "pbn-checker";
+    const PBN_BRANCH              = "main";
+    const WATCHLIST_RAW_URL       = `https://raw.githubusercontent.com/${PBN_GITHUB_USER}/${PBN_GITHUB_REPO}/${PBN_BRANCH}/watchlist.json`;
+
+    const UK_FIREBASE_URL         = "https://uk-transport-availability-default-rtdb.europe-west1.firebasedatabase.app/board.json";
+    const IRL_FIREBASE_URL        = "https://all-ireland-board-default-rtdb.europe-west1.firebasedatabase.app/ireland-board.json";
+
+    const CUSTOMER_LOADS_SHEET_URL = "https://script.google.com/macros/s/AKfycbwxkNpkkLEikyTNEqVbXdW0_RWsz6pxwEuNYW-dUZbMzLFl2n-C8jcwWZPPwDOjgE4c/exec";
+
+    const INITIALS = ['CM', 'CP', 'LB', 'PB', 'SW', 'N/A'];
+
+    const DEFAULT_DAILY_CHECKLIST = [
+      { id: 'dc-1', section: 'Daily', time: '0900 - 1100', task: 'Check Previous Days Pricing', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-2', section: 'Daily', time: '1100 - 1300', task: 'Sofidel Collections Booked', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-3', section: 'Daily', time: '1100 - 1300', task: 'UK Deliveries - Time, place & date (Day Before, Of & After)', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-4', section: 'Daily', time: '1100 - 1300', task: 'Irl Deliveries - Time, place & date (Day Before, Of & After)', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-5', section: 'Daily', time: '1300 - 1500', task: 'Make sure all deliveries have shipped', assignedTo: '', completedBy: '', notes: '', priority: 'urgent' },
+      { id: 'dc-6', section: 'Daily', time: '1400 - 1600', task: 'UK Collections - Time, place & date', assignedTo: 'PB', completedBy: '', notes: '', priority: 'haz' },
+      { id: 'dc-7', section: 'Daily', time: '1400 - 1600', task: 'Irl Collections - Time, place & date', assignedTo: 'LB', completedBy: '', notes: '', priority: 'haz' },
+      { id: 'dc-8', section: 'Daily', time: '1400 - 1600', task: 'DID ACE TRAILER SHIP?', assignedTo: '', completedBy: '', notes: '', priority: 'urgent' },
+      { id: 'dc-9', section: 'Daily', time: '1400 - 1500', task: 'Check and Chase DSG trailer numbers - Any issue need to be said to Gvido', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-10', section: 'Daily', time: '1400 - 1600', task: 'Kilsaran Split load Collections', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-11', section: 'Daily', time: '1400 - 1600', task: 'Locals - Time, place & date', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-12', section: 'Daily', time: '1500 - 1600', task: 'Check How Many Ideal Standards for Next Day', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-13', section: 'Daily', time: '1500 - 1600', task: 'Check Transport Update - Glenpatrick', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-14', section: 'Daily', time: '1600 - 1700', task: 'Check all Stena bookings', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-15', section: 'Daily', time: '1600 - 1700', task: 'Check Future for Incorrect Dates', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-16', section: 'Daily', time: '1600 - 1700', task: 'ECC/Kilsaran - Check for Early collections', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-17', section: 'Daily', time: '1600 - 1700', task: 'Make sure all deliveries were completed', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-18', section: 'Daily', time: '1600 - 1700', task: 'Check all night loads have refs', assignedTo: '', completedBy: '', notes: '', priority: 'new' },
+      { id: 'dc-19', section: 'Daily', time: '1600 - 1700', task: 'Send all Kilsaran shipping details for next day', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-20', section: 'Daily', time: '1700 - 1800', task: 'Check that all next day deliveries are clear - Add PBN checks to jobs', assignedTo: '', completedBy: '', notes: '', priority: 'urgent' },
+      { id: 'dc-21', section: 'Customs', time: 'All Day', task: 'Check Shipping sites for incorrect PBN & GMRs', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-22', section: 'Customs', time: '1400 - 1800', task: 'Ideal Standards & Shipping details sent for morning', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-23', section: 'Customs', time: '1600 - 1800', task: 'Trailer Number - Check trailer in PBN note matches job', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-24', section: 'Customs', time: '1600 - 1800', task: 'Check all DGNs have been sent & add note to PBN', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-25', section: 'Friday', time: '1000 - 1200', task: 'Heineken Burtons / Enva / City Metals are booked for next week', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-26', section: 'Friday', time: 'Anytime', task: 'Weekly Loads : Ace / KLG / Stoelzle / Smurfit / Heineken / Locals', assignedTo: '', completedBy: '', notes: '', priority: 'normal' },
+      { id: 'dc-27', section: 'Friday', time: 'Anytime', task: 'Update TATA Wednesfield Sheet', assignedTo: '', completedBy: '', notes: '', priority: 'normal' }
+    ];
+
+    const DEFAULT_STATE = {
+      activeAppId: 'app-customer-loads',
+      boards: {
+        uk: { fleet: [], offers: [], statuses: {} },
+        irl: { fleet: [], offers: [], statuses: {} }
+      },
+      customerLoads: [],
+      tools: [
+        {
+          id: 'app-customer-loads',
+          type: 'app',
+          name: 'Customer Availability & Loads',
+          url: 'https://leebyrne-ux.github.io/Customer-Availability/',
+          tag: 'Operations',
+          desc: 'Backup customer load offer intake, email drop parser, and team board.'
+        },
+        {
+          id: 'app-pbn',
+          type: 'app',
+          name: 'PBN Check',
+          url: 'https://dderkqcjb4rxkvxmjeyk7a.streamlit.app/',
+          tag: 'Customs',
+          desc: 'Pre-Boarding Notification check & watchlist of trailers called to customs.'
+        },
+        {
+          id: 'app-cldn',
+          type: 'app',
+          name: 'CLDN Manifest Check',
+          url: 'https://cldn-manifest-f6fuiwdwot3smepdbuecg8.streamlit.app/',
+          tag: 'Operations',
+          desc: 'Verify and check CLDN shipping manifests directly inside the Command Centre.'
+        },
+        {
+          id: 'app-uk-map',
+          type: 'app',
+          name: 'UK Availability Map',
+          url: 'https://leebyrne-ux.github.io/UK-Availability-Map/',
+          tag: 'Coverage',
+          desc: 'Interactive UK regional availability map.'
+        },
+        {
+          id: 'app-irl-map',
+          type: 'app',
+          name: 'Ireland Availability Map',
+          url: 'https://leebyrne-ux.github.io/Irl-Availability-Map/',
+          tag: 'Coverage',
+          desc: 'Interactive Ireland regional availability map.'
+        },
+        {
+          id: 'gem-sample-1',
+          type: 'gem',
+          name: 'Operations & Offer Builder Gem',
+          url: 'https://gemini.google.com',
+          tag: 'Strategy',
+          desc: 'Paste your direct Gem URL here via Edit to launch straight into your custom Gem.'
+        }
+      ],
+      dailyChecklist: DEFAULT_DAILY_CHECKLIST,
+      watchlist: [],
+      tasks: [
+        { id: 't-1', text: 'Paste direct URLs for all active Gems into the Gems tab', tag: 'Next Up', done: false }
+      ],
+      focus: [
+        { id: 'f-1', text: 'Monitor PBN Customs Watchlist', done: false },
+        { id: 'f-2', text: 'Complete Daily & Customs Checklist', done: false }
+      ],
+      pinboard: '• Use this scratchpad for shift handover notes, driver contact details, or quick reminders.\n• Everything saves automatically in your browser.'
+    };
+
+    const STORAGE_KEY = 'lee_command_centre_v15';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_STATE;
+    if (!state.dailyChecklist) state.dailyChecklist = DEFAULT_DAILY_CHECKLIST;
+    if (!state.watchlist) state.watchlist = [];
+    if (!state.boards) state.boards = DEFAULT_STATE.boards;
+    if (!state.customerLoads) state.customerLoads = [];
+    if (!state.activeAppId) state.activeAppId = 'app-customer-loads';
+
+    let currentChecklistSectionFilter = 'ALL';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // --- Date & Location Helpers for Chronological Customer Loads ---
+    function cleanLocationText(loc) {
+      return String(loc || '')
+        .replace(/^[:\-\s]+/, '')
+        .replace(/^(?:ex|from|collect(?:ing|ion)?\s+(?:from|in|at)|loading\s+(?:from|in|at)|deliver(?:ed|y|ing)?\s+(?:to|in|at)|tipping\s+(?:in|at)|to)\s*:?\s*/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function detectOriginRegion(originStr) {
+      const text = cleanLocationText(originStr).toUpperCase();
+      if (!text) return 'UK';
+      const irlKeywords = [
+        'DUBLIN', 'CORK', 'GALWAY', 'LIMERICK', 'WATERFORD', 'WEXFORD', 'WICKLOW',
+        'KILDARE', 'MEATH', 'LOUTH', 'WESTMEATH', 'OFFALY', 'LAOIS', 'KILKENNY',
+        'CARLOW', 'TIPPERARY', 'CLARE', 'KERRY', 'MAYO', 'SLIGO', 'LEITRIM',
+        'ROSCOMMON', 'LONGFORD', 'CAVAN', 'MONAGHAN', 'DONEGAL', 'RATHCOOLE',
+        'DUNDALK', 'DROGHEDA', 'NAAS', 'ATHLONE', 'ENNIS', 'TRALEE', 'KILLARNEY',
+        'SHANNON', 'ROSSLARE', 'IRELAND', 'ROI', 'EIRE', 'BELFAST', 'NEWRY', 'DERRY'
+      ];
+      if (irlKeywords.some(k => text.includes(k))) return 'IRL';
+      if (/\b[ACDEFHKNPRTVWXY]\d{2}(?:\s*[0-9ACDEFHKNPRTVWXY]{4})?\b/.test(text)) return 'IRL';
+      if (/\bBT\d{1,2}(?:\s*\d[A-Z]{2})?\b/.test(text)) return 'IRL';
+      return 'UK';
+    }
+
+    function formatCleanDateDisplay(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?Z?)?$/);
+      if (isoMatch) {
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+          const pad = n => String(n).padStart(2, '0');
+          const shortDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          const dd = pad(d.getDate());
+          const mm = pad(d.getMonth() + 1);
+          const yyyy = d.getFullYear();
+          const hh = pad(d.getHours());
+          const min = pad(d.getMinutes());
+          if (hh === '00' && min === '00') return `${shortDays[d.getDay()]} ${dd}/${mm}/${yyyy}`;
+          return `${shortDays[d.getDay()]} ${dd}/${mm}/${yyyy} ${hh}:${min}`;
+        }
+      }
+      return str;
+    }
+
+    function parseFreightDateMs(dateStr, fallbackTimestampStr) {
+      if (!dateStr || /open|tbc|asap|yearly|202\d\s+rate/i.test(dateStr)) return null;
+      const str = String(dateStr).trim();
+      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) {
+        return new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10)).getTime();
+      }
+      const parenClean = str.replace(/\([^)]*\)/g, '').trim();
+      const directParsed = new Date(parenClean);
+      if (!isNaN(directParsed.getTime()) && /\d{4}/.test(parenClean) && !/\d{1,2}\/\d{1,2}\/\d{4}/.test(parenClean)) {
+        return new Date(directParsed.getFullYear(), directParsed.getMonth(), directParsed.getDate()).getTime();
+      }
+      let refYear = new Date().getFullYear();
+      let refMonth = new Date().getMonth();
+      if (fallbackTimestampStr) {
+        const refD = new Date(fallbackTimestampStr);
+        if (!isNaN(refD.getTime())) {
+          refYear = refD.getFullYear();
+          refMonth = refD.getMonth();
+        }
+      }
+      const months = {
+        jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+        apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+        aug: 7, august: 7, sep: 8, sept: 8, september: 8,
+        oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
+      };
+      const wordMatch = parenClean.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?/i);
+      if (wordMatch) {
+        const day = parseInt(wordMatch[1], 10);
+        const month = months[wordMatch[2].toLowerCase()];
+        let year = wordMatch[3] ? parseInt(wordMatch[3], 10) : refYear;
+        if (!wordMatch[3] && refMonth >= 10 && month <= 1) year += 1;
+        return new Date(year, month, day).getTime();
+      }
+      const slashMatch = parenClean.match(/(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?/);
+      if (slashMatch) {
+        const day = parseInt(slashMatch[1], 10);
+        const month = parseInt(slashMatch[2], 10) - 1;
+        let year = slashMatch[3] ? parseInt(slashMatch[3], 10) : refYear;
+        if (year < 100) year += 2000;
+        return new Date(year, month, day).getTime();
+      }
+      return null;
+    }
+
+    function getNextWorkingDay(refDate = new Date()) {
+      const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+      const day = d.getDay();
+      if (day === 5) d.setDate(d.getDate() + 3);
+      else if (day === 6) d.setDate(d.getDate() + 2);
+      else d.setDate(d.getDate() + 1);
+      return d;
+    }
+
+    function isNextWorkingDayLoad(load) {
+      const colStr = load.collectionDate || load.requestedDate || '';
+      const ms = parseFreightDateMs(colStr, load.offerDate || load.emailTimestamp);
+      if (ms === null) return false;
+      const loadDate = new Date(ms);
+      const nwd = getNextWorkingDay();
+      return (
+        loadDate.getFullYear() === nwd.getFullYear() &&
+        loadDate.getMonth() === nwd.getMonth() &&
+        loadDate.getDate() === nwd.getDate()
+      );
+    }
+
+    // --- Live Google Sheet Sync for "What's on Offer — Customer Availability" ---
+    async function syncCustomerLoads(manual = false) {
+      const statusEl = document.getElementById('customerLoadsSyncStatus');
+      if (manual && statusEl) statusEl.textContent = '• Syncing...';
+
+      try {
+        const res = await fetch(`${CUSTOMER_LOADS_SHEET_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (Array.isArray(data)) {
+          state.customerLoads = data;
+          saveState();
+          renderCustomerLoadsOverview();
+
+          if (statusEl) {
+            const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            statusEl.textContent = `• Live synced • ${now}`;
+          }
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `• Sync error (${err.message})`;
+        }
+      }
+    }
+
+    function renderCustomerLoadsOverview() {
+      const tbody = document.getElementById('overviewCustomerLoadsBody');
+      const badge = document.getElementById('customerLoadsCountBadge');
+      if (!tbody) return;
+
+      // Filter to Available loads and sort chronologically (soonest collection date first)
+      const available = (state.customerLoads || [])
+        .filter(l => (l.status || 'Available') === 'Available')
+        .sort((a, b) => {
+          const colA = a.collectionDate || a.requestedDate || '';
+          const colB = b.collectionDate || b.requestedDate || '';
+          const msA = parseFreightDateMs(colA, a.offerDate);
+          const msB = parseFreightDateMs(colB, b.offerDate);
+          if (msA === null && msB === null) return String(colA).localeCompare(String(colB));
+          if (msA === null) return 1;
+          if (msB === null) return -1;
+          if (msA !== msB) return msA - msB;
+          return String(a.customer || '').localeCompare(String(b.customer || ''));
+        });
+
+      if (badge) badge.textContent = `${available.length} Available`;
+
+      if (!available.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
+              No available customer loads on the board right now. Click <strong>Open Customer Loads App →</strong> to add or drop an email.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = available.map(l => {
+        const colDate = formatCleanDateDisplay(String(l.collectionDate || l.requestedDate || 'Open / TBC').replace(/\s*\(Rate Request\)/i, ''));
+        const delDate = formatCleanDateDisplay(String(l.deliveryDate || '').trim());
+        const cleanOrig = cleanLocationText(l.origin);
+        const cleanDest = cleanLocationText(l.destination);
+        const reg = l.region || detectOriginRegion(cleanOrig);
+        const isNwd = isNextWorkingDayLoad(l);
+
+        const regBadge = reg === 'IRL'
+          ? `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">IRL</span>`
+          : `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">UK</span>`;
+
+        return `
+          <tr class="transition-colors ${isNwd ? 'bg-blue-500/[0.04] dark:bg-blue-500/[0.05]' : 'hover:bg-slate-50/80 dark:hover:bg-slate-850/50'}">
+            <td class="py-3 px-3.5 align-top">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(colDate)}</span>
+                ${isNwd ? `<span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">Next Day</span>` : ''}
+              </div>
+              ${delDate ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Del: ${escapeHtml(delDate)}</div>` : ''}
+              ${(l.isHaz || l.isLtdQty) ? `
+                <div class="flex items-center gap-1 mt-1">
+                  ${l.isHaz ? `<span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">HAZ</span>` : ''}
+                  ${l.isLtdQty ? `<span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">LTD QTY</span>` : ''}
+                </div>` : ''}
+            </td>
+            <td class="py-3 px-3.5 align-top font-semibold text-slate-800 dark:text-slate-100">
+              ${escapeHtml(l.customer || '—')}
+            </td>
+            <td class="py-3 px-3.5 align-top font-medium text-slate-700 dark:text-slate-200">
+              ${escapeHtml(cleanOrig || '—')}
+            </td>
+            <td class="py-3 px-3.5 align-top font-medium text-slate-700 dark:text-slate-200">
+              ${escapeHtml(cleanDest || '—')}
+            </td>
+            <td class="py-3 px-3.5 align-top text-right">
+              ${regBadge}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- Helper: Parse Firebase /board.json & /ireland-board.json payloads ---
+    function parseBoardPayload(data) {
+      const rawAvail = String(data?.avail || "");
+      const rawLoads = String(data?.loads || "");
+      const statuses = (data?.statuses && typeof data.statuses === "object") ? data.statuses : {};
+
+      const fleet = rawAvail
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const offers = rawLoads
+        .split(/[\r\n,]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      return { fleet, offers, statuses };
+    }
+
+    // --- Live Firebase Sync for UK & All-Ireland Transport Boards ---
+    async function syncAvailabilityBoards(manual = false) {
+      const targets = [
+        { key: 'uk', url: UK_FIREBASE_URL, badgeId: 'ukBoardSyncBadge' },
+        { key: 'irl', url: IRL_FIREBASE_URL, badgeId: 'irlBoardSyncBadge' }
+      ];
+
+      for (const t of targets) {
+        if (!t.url) continue;
+        const badge = document.getElementById(t.badgeId);
+        if (manual && badge) badge.textContent = 'Syncing...';
+
+        try {
+          const res = await fetch(`${t.url}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          if (data && typeof data === 'object') {
+            state.boards[t.key] = parseBoardPayload(data);
+            saveState();
+            renderAvailabilityBoards();
+            if (badge) badge.textContent = 'Crew Live';
+          } else {
+            state.boards[t.key] = { fleet: [], offers: [], statuses: {} };
+            saveState();
+            renderAvailabilityBoards();
+            if (badge) badge.textContent = 'Crew Live';
+          }
+        } catch (err) {
+          if (badge) badge.textContent = 'Sync Err';
+        }
+      }
+    }
+
+    // --- Render UK & All-Ireland Available Fleet & Load Offers ---
+    function renderAvailabilityBoards() {
+      const configs = [
+        { key: 'uk', containerId: 'ukBoardContent', accent: 'blue' },
+        { key: 'irl', containerId: 'irlBoardContent', accent: 'emerald' }
+      ];
+
+      configs.forEach(cfg => {
+        const container = document.getElementById(cfg.containerId);
+        if (!container) return;
+
+        const board = state.boards[cfg.key] || { fleet: [], offers: [], statuses: {} };
+        const fleet = board.fleet || [];
+        const offers = board.offers || [];
+        const statuses = board.statuses || {};
+
+        const fleetHtml = fleet.length
+          ? fleet.map(loc => {
+              const isHaz = /\b(haz|adr)\b/i.test(loc);
+              const pillBorder = isHaz
+                ? 'border-rose-500/40 bg-rose-500/[0.06] text-rose-700 dark:text-rose-200'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100';
+              const dotCol = isHaz ? 'bg-rose-500' : `bg-${cfg.accent}-500`;
+              return `
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border ${pillBorder}">
+                  <span class="w-1.5 h-1.5 rounded-full ${dotCol}"></span>
+                  ${escapeHtml(loc)}
+                </span>
+              `;
+            }).join('')
+          : `<span class="text-xs text-slate-400 italic">No fleet locations listed</span>`;
+
+        const offersHtml = offers.length
+          ? offers.map(off => {
+              const cleanTitle = off.replace(/\b(haz|adr|x\s*\d+|\d+\s*x)\b/gi, '').trim();
+              const matchedKey = Object.keys(statuses).find(
+                k => k.toLowerCase() === off.toLowerCase() || k.toLowerCase().includes(cleanTitle.toLowerCase())
+              );
+              const st = matchedKey ? statuses[matchedKey] : '';
+
+              let pillStyle = 'bg-white dark:bg-slate-900 border-amber-500/30 text-amber-700 dark:text-amber-300';
+              let dotStyle = 'bg-amber-500';
+              let tagHtml = '';
+
+              if (st === 'ok') {
+                pillStyle = 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300';
+                dotStyle = 'bg-emerald-500';
+                tagHtml = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-emerald-500 text-slate-950 ml-1">✓ Booked</span>`;
+              } else if (st === 'no') {
+                pillStyle = 'bg-rose-500/10 border-rose-500/40 text-rose-600 dark:text-rose-300 line-through opacity-80';
+                dotStyle = 'bg-rose-500';
+                tagHtml = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-rose-500 text-white ml-1 no-underline">✕ No Cover</span>`;
+              }
+
+              return `
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border ${pillStyle}">
+                  <span class="w-1.5 h-1.5 rounded-full ${dotStyle}"></span>
+                  ${escapeHtml(off)}
+                  ${tagHtml}
+                </span>
+              `;
+            }).join('')
+          : `<span class="text-xs text-slate-400 italic">No load offers listed</span>`;
+
+        container.innerHTML = `
+          <div class="p-3 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Available Fleet</span>
+              <span class="text-[11px] font-bold px-2 py-0.2 rounded-full bg-${cfg.accent}-500/10 text-${cfg.accent}-600 dark:text-${cfg.accent}-400">${fleet.length}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 min-h-[34px] items-center">
+              ${fleetHtml}
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Potential Load Offers</span>
+              <span class="text-[11px] font-bold px-2 py-0.2 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">${offers.length}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 min-h-[34px] items-center">
+              ${offersHtml}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // --- Direct GitHub Sync for Customs Watchlist (Sidebar Only, Pure Auto-Sync) ---
+    async function syncWatchlistFromGitHub(manual = false) {
+      const syncLabel = document.getElementById('pbnSyncStatus');
+
+      if (!PBN_GITHUB_REPO) {
+        if (syncLabel) syncLabel.textContent = "Set PBN_GITHUB_REPO in HTML to auto-sync.";
+        return;
+      }
+
+      if (manual && syncLabel) syncLabel.textContent = "Syncing with GitHub...";
+
+      try {
+        const res = await fetch(`${WATCHLIST_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const items = await res.json();
+
+        if (Array.isArray(items)) {
+          state.watchlist = items.map((item, idx) => {
+            const trailer = String(item.trailer || "Unknown").trim();
+            const pbn = String(item.pbn || "N/A").trim();
+            const addedAt = String(item.added_at || "").trim();
+            const shortTime = addedAt.includes(" ") ? addedAt.split(" ")[1].slice(0, 5) : addedAt;
+
+            return {
+              id: `gh-${pbn}-${idx}`,
+              trailer: trailer && trailer !== "Unknown" ? trailer : pbn,
+              note: `PBN: ${pbn} • Call to Customs`,
+              time: shortTime
+            };
+          });
+
+          saveState();
+          renderWatchlist();
+
+          if (syncLabel) {
+            const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            syncLabel.textContent = `Live synced from GitHub • ${now}`;
+          }
+        }
+      } catch (err) {
+        if (syncLabel) syncLabel.textContent = `Sync error (${err.message})`;
+      }
+    }
+
+    function getEmbeddableUrl(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        if (u.hostname.endsWith('streamlit.app') && !u.searchParams.has('embed')) {
+          u.searchParams.set('embed', 'true');
+        }
+        return u.toString();
+      } catch (e) {
+        return rawUrl;
+      }
+    }
+
+    function reloadIframe(id) {
+      const frame = document.getElementById(id);
+      if (frame) {
+        const current = frame.src;
+        frame.src = '';
+        setTimeout(() => { frame.src = current; }, 50);
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('dark:bg-slate-900', isActive);
+        btn.classList.toggle('text-indigo-600', isActive);
+        btn.classList.toggle('dark:text-indigo-400', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+        btn.classList.toggle('dark:text-slate-400', !isActive);
+      });
+
+      if (tabName === 'overview') {
+        syncCustomerLoads();
+        syncAvailabilityBoards();
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function setChecklistFilter(section) {
+      currentChecklistSectionFilter = section;
+      document.querySelectorAll('.sec-filter-btn').forEach(btn => {
+        const active = btn.dataset.sec === section;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('dark:bg-slate-900', active);
+        btn.classList.toggle('text-indigo-600', active);
+        btn.classList.toggle('dark:text-indigo-400', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('dark:text-slate-400', !active);
+      });
+      renderChecklist();
+    }
+
+    function renderChecklist() {
+      const tbody = document.getElementById('dailyChecklistBody');
+      const staffFilter = document.getElementById('filterStaffSelect')?.value || 'ALL';
+      const hideCompleted = document.getElementById('hideCompletedToggle')?.checked || false;
+
+      const totalItems = state.dailyChecklist.length;
+      const doneItems = state.dailyChecklist.filter(item => item.completedBy && item.completedBy !== '').length;
+      const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+
+      document.getElementById('dailyProgressBadge').textContent = `${doneItems} / ${totalItems} Done (${pct}%)`;
+      document.getElementById('dailyProgressBar').style.width = `${pct}%`;
+
+      const allBtn = document.querySelector('.sec-filter-btn[data-sec="ALL"]');
+      if (allBtn) allBtn.textContent = `All (${totalItems})`;
+
+      const sections = ['Daily', 'Customs', 'Friday'];
+      const visibleSections = currentChecklistSectionFilter === 'ALL'
+        ? sections
+        : [currentChecklistSectionFilter];
+
+      let html = '';
+
+      visibleSections.forEach(sec => {
+        let items = state.dailyChecklist.filter(i => i.section === sec);
+
+        if (staffFilter === 'UNASSIGNED') {
+          items = items.filter(i => !i.assignedTo);
+        } else if (staffFilter !== 'ALL') {
+          items = items.filter(i => i.assignedTo === staffFilter || i.completedBy === staffFilter);
+        }
+
+        if (hideCompleted) {
+          items = items.filter(i => !i.completedBy);
+        }
+
+        if (!items.length) return;
+
+        const secBadgeColors = {
+          'Daily': 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
+          'Customs': 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
+          'Friday': 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+        };
+
+        html += `
+          <tr class="bg-slate-100/80 dark:bg-slate-850/90">
+            <td colspan="6" class="py-2 px-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${secBadgeColors[sec]}">${sec}</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">${items.filter(x => x.completedBy).length} / ${items.length} completed</span>
+              </div>
+            </td>
+          </tr>
+        `;
+
+        items.forEach(item => {
+          const isDone = Boolean(item.completedBy && item.completedBy !== '');
+
+          let timePillClass = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          if (item.priority === 'urgent') timePillClass = 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-semibold';
+          if (item.priority === 'haz') timePillClass = 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-semibold';
+          if (item.priority === 'new') timePillClass = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-semibold';
+
+          let priorityTag = '';
+          if (item.priority === 'haz') priorityTag = `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400">HAZ</span>`;
+          if (item.priority === 'new') priorityTag = `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">NEW</span>`;
+          if (item.priority === 'urgent') priorityTag = `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400">CRITICAL</span>`;
+
+          const assignedOptions = [''].concat(INITIALS).map(init =>
+            `<option value="${init}" ${item.assignedTo === init ? 'selected' : ''}>${init || '—'}</option>`
+          ).join('');
+
+          const completedOptions = [''].concat(INITIALS).map(init =>
+            `<option value="${init}" ${item.completedBy === init ? 'selected' : ''}>${init || 'Pending'}</option>`
+          ).join('');
+
+          const completedSelectStyle = isDone
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-bold'
+            : 'bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800';
+
+          const assignedSelectStyle = item.assignedTo
+            ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-semibold'
+            : 'bg-slate-50 dark:bg-slate-950 text-slate-400 border-slate-200 dark:border-slate-800';
+
+          html += `
+            <tr class="transition-colors ${isDone ? 'bg-emerald-500/[0.03] dark:bg-emerald-500/[0.04]' : 'hover:bg-slate-50/80 dark:hover:bg-slate-850/50'}">
+              <td class="py-2 px-3 whitespace-nowrap">
+                <span class="inline-block text-[11px] px-2 py-0.5 rounded-md ${timePillClass}">${escapeHtml(item.time)}</span>
+              </td>
+              <td class="py-2 px-3">
+                <div class="flex items-center flex-wrap">
+                  <span class="font-medium ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(item.task)}</span>
+                  ${priorityTag}
+                </div>
+              </td>
+              <td class="py-2 px-3">
+                <select onchange="updateChecklistField('${item.id}', 'assignedTo', this.value)" class="w-full text-xs px-2 py-1 rounded-lg border focus:outline-none focus:border-indigo-500 cursor-pointer ${assignedSelectStyle}">
+                  ${assignedOptions}
+                </select>
+              </td>
+              <td class="py-2 px-3">
+                <select onchange="updateChecklistField('${item.id}', 'completedBy', this.value)" class="w-full text-xs px-2 py-1 rounded-lg border focus:outline-none focus:border-emerald-500 cursor-pointer ${completedSelectStyle}">
+                  ${completedOptions}
+                </select>
+              </td>
+              <td class="py-2 px-3">
+                <input type="text" value="${escapeHtml(item.notes || '')}" onchange="updateChecklistField('${item.id}', 'notes', this.value)" placeholder="Add note..." class="w-full text-xs px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100/70 dark:hover:bg-slate-800/70 focus:bg-white dark:focus:bg-slate-950 border border-transparent focus:border-indigo-500 focus:outline-none transition-colors" />
+              </td>
+              <td class="py-2 px-2 text-right">
+                <button onclick="deleteChecklistItem('${item.id}')" class="text-slate-400 hover:text-rose-500 p-1" title="Delete row">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+      });
+
+      tbody.innerHTML = html || `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">No matching checklist rows for the current filter.</td></tr>`;
+    }
+
+    function updateChecklistField(id, field, value) {
+      const item = state.dailyChecklist.find(i => i.id === id);
+      if (!item) return;
+      item[field] = value;
+      saveState();
+      renderChecklist();
+    }
+
+    function resetDailyChecklist() {
+      if (!confirm('Reset all "Completed By" statuses and daily notes for a new day? (Your "Assigned To" defaults will stay intact.)')) return;
+      state.dailyChecklist.forEach(item => {
+        item.completedBy = '';
+        item.notes = '';
+      });
+      saveState();
+      renderChecklist();
+    }
+
+    function deleteChecklistItem(id) {
+      if (!confirm('Remove this checklist row?')) return;
+      state.dailyChecklist = state.dailyChecklist.filter(i => i.id !== id);
+      saveState();
+      renderChecklist();
+    }
+
+    function openChecklistModal() {
+      document.getElementById('chkSection').value = 'Daily';
+      document.getElementById('chkTime').value = '';
+      document.getElementById('chkTask').value = '';
+      document.getElementById('chkAssigned').value = '';
+      document.getElementById('chkPriority').value = 'normal';
+      document.getElementById('checklistModal').classList.remove('hidden');
+    }
+
+    function closeChecklistModal() {
+      document.getElementById('checklistModal').classList.add('hidden');
+    }
+
+    function saveNewChecklistItem(e) {
+      e.preventDefault();
+      state.dailyChecklist.push({
+        id: 'dc-' + Date.now(),
+        section: document.getElementById('chkSection').value,
+        time: document.getElementById('chkTime').value.trim(),
+        task: document.getElementById('chkTask').value.trim(),
+        assignedTo: document.getElementById('chkAssigned').value,
+        completedBy: '',
+        notes: '',
+        priority: document.getElementById('chkPriority').value
+      });
+      saveState();
+      renderChecklist();
+      closeChecklistModal();
+    }
+
+    function openAppRunner(appId) {
+      const app = state.tools.find(t => t.id === appId && t.type === 'app');
+      if (!app) return;
+
+      state.activeAppId = app.id;
+      saveState();
+
+      document.getElementById('activeAppTitle').textContent = app.name;
+      document.getElementById('activeAppTag').textContent = app.tag || 'App';
+      document.getElementById('activeAppExternalLink').href = app.url;
+
+      const frame = document.getElementById('mainAppFrame');
+      const targetUrl = getEmbeddableUrl(app.url);
+      if (frame.src !== targetUrl) {
+        frame.src = targetUrl;
+      }
+
+      switchTab('apps');
+      renderAppSwitcher();
+    }
+
+    function renderAppSwitcher() {
+      const apps = state.tools.filter(t => t.type === 'app');
+      const bar = document.getElementById('appSwitcherBar');
+      if (!bar) return;
+
+      if (!apps.length) {
+        bar.innerHTML = '';
+        return;
+      }
+
+      if (!apps.some(a => a.id === state.activeAppId)) {
+        state.activeAppId = apps[0].id;
+      }
+
+      bar.innerHTML = apps.map(app => {
+        const isSelected = app.id === state.activeAppId;
+        return `
+          <button onclick="openAppRunner('${app.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all whitespace-nowrap flex items-center gap-2 ${
+            isSelected
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-indigo-500/50'
+          }">
+            <span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-sky-500'}"></span>
+            ${escapeHtml(app.name)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // --- Render Sidebar Customs Watchlist (Read-Only Live Feed) ---
+    function renderWatchlist() {
+      const container = document.getElementById('watchlistItems');
+      const badge = document.getElementById('watchlistCount');
+
+      badge.textContent = `${state.watchlist.length} Active`;
+
+      if (!state.watchlist.length) {
+        container.innerHTML = `<p class="text-[11px] text-slate-400 italic py-2 text-center">No trailers currently called to customs.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.watchlist.map(item => `
+        <div class="p-2.5 rounded-xl bg-rose-500/[0.06] dark:bg-rose-500/[0.08] border border-rose-500/25">
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+              <span class="text-xs font-bold text-rose-600 dark:text-rose-400 truncate">${escapeHtml(item.trailer)}</span>
+            </div>
+            ${item.time ? `<span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(item.time)}</span>` : ''}
+          </div>
+          ${item.note ? `<p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 truncate">${escapeHtml(item.note)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function createToolCard(tool) {
+      const isGem = tool.type === 'gem';
+      const badgeClass = isGem
+        ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
+        : 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20';
+
+      const mainButton = isGem
+        ? `<a href="${escapeHtml(tool.url)}" target="_blank" rel="noopener" class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white text-xs font-semibold transition-colors">
+            Launch Gem
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>`
+        : `<div class="flex gap-2">
+            <button onclick="openAppRunner('${tool.id}'); window.scrollTo({top: 0, behavior: 'smooth'});" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white text-xs font-semibold transition-colors">
+              Run Inside Hub
+            </button>
+            <a href="${escapeHtml(tool.url)}" target="_blank" rel="noopener" title="Open in New Tab" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center justify-center">
+              ↗
+            </a>
+          </div>`;
+
+      return `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col justify-between shadow-sm hover:border-indigo-500/40 transition-all">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border ${badgeClass}">${isGem ? 'Gem' : 'App'}</span>
+                ${tool.tag ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">${escapeHtml(tool.tag)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="editTool('${tool.id}')" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" title="Edit">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+                <button onclick="deleteTool('${tool.id}')" class="p-1 text-slate-400 hover:text-rose-500" title="Delete">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold mb-1">${escapeHtml(tool.name)}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">${escapeHtml(tool.desc || 'No description provided.')}</p>
+          </div>
+          ${mainButton}
+        </div>
+      `;
+    }
+
+    function renderTools() {
+      const gemQuery = (document.getElementById('searchGems')?.value || '').toLowerCase();
+      const appQuery = (document.getElementById('searchApps')?.value || '').toLowerCase();
+
+      const gems = state.tools.filter(t => t.type === 'gem' && (t.name.toLowerCase().includes(gemQuery) || (t.desc || '').toLowerCase().includes(gemQuery) || (t.tag || '').toLowerCase().includes(gemQuery)));
+      const apps = state.tools.filter(t => t.type === 'app' && (t.name.toLowerCase().includes(appQuery) || (t.desc || '').toLowerCase().includes(appQuery) || (t.tag || '').toLowerCase().includes(appQuery)));
+
+      document.getElementById('gemsGrid').innerHTML = gems.length
+        ? gems.map(g => createToolCard(g)).join('')
+        : `<p class="text-sm text-slate-500 col-span-full py-8 text-center">No Gems found. Click "+ New Gem" to add one.</p>`;
+
+      document.getElementById('appsGrid').innerHTML = apps.length
+        ? apps.map(a => createToolCard(a)).join('')
+        : `<p class="text-sm text-slate-500 col-span-full py-8 text-center">No Apps found. Click "+ New App" to add one.</p>`;
+
+      renderAppSwitcher();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('tasksList');
+      if (!state.tasks.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">No ad-hoc tasks queued up right now.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.tasks.map(t => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="w-4 h-4 rounded text-indigo-600 focus:ring-0" />
+            <span class="text-sm truncate ${t.done ? 'line-through text-slate-400' : ''}">${escapeHtml(t.text)}</span>
+          </label>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(t.tag)}</span>
+            <button onclick="deleteTask('${t.id}')" class="text-slate-400 hover:text-rose-500 p-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('newTaskInput');
+      const tag = document.getElementById('newTaskTag').value;
+      if (!input.value.trim()) return;
+      state.tasks.unshift({ id: 't-' + Date.now(), text: input.value.trim(), tag, done: false });
+      input.value = '';
+      saveState();
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (task) task.done = !task.done;
+      saveState();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+      renderTasks();
+    }
+
+    function renderFocus() {
+      const list = document.getElementById('focusList');
+      if (!state.focus.length) {
+        list.innerHTML = `<li class="text-slate-400 italic py-1">No active focus items.</li>`;
+        return;
+      }
+      list.innerHTML = state.focus.map(item => `
+        <li class="flex items-center justify-between gap-2 group py-1">
+          <label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleFocus('${item.id}')" class="w-3.5 h-3.5 rounded text-indigo-600" />
+            <span class="truncate ${item.done ? 'line-through text-slate-400' : ''}">${escapeHtml(item.text)}</span>
+          </label>
+          <button onclick="deleteFocus('${item.id}')" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500">×</button>
+        </li>
+      `).join('');
+    }
+
+    function addFocusItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('focusInput');
+      if (!input.value.trim()) return;
+      state.focus.push({ id: 'f-' + Date.now(), text: input.value.trim(), done: false });
+      input.value = '';
+      saveState();
+      renderFocus();
+    }
+
+    function toggleFocus(id) {
+      const item = state.focus.find(f => f.id === id);
+      if (item) item.done = !item.done;
+      saveState();
+      renderFocus();
+    }
+
+    function deleteFocus(id) {
+      state.focus = state.focus.filter(f => f.id !== id);
+      saveState();
+      renderFocus();
+    }
+
+    function savePinboard() {
+      state.pinboard = document.getElementById('pinboardNotes').value;
+      saveState();
+      const badge = document.getElementById('pinSavedBadge');
+      badge.classList.remove('opacity-0');
+      clearTimeout(window.pinTimer);
+      window.pinTimer = setTimeout(() => badge.classList.add('opacity-0'), 1200);
+    }
+
+    function openToolModal(defaultType = 'app') {
+      document.getElementById('toolModalTitle').textContent = 'Add Gem or App';
+      document.getElementById('toolId').value = '';
+      document.getElementById('toolType').value = defaultType;
+      document.getElementById('toolName').value = '';
+      document.getElementById('toolUrl').value = '';
+      document.getElementById('toolTag').value = '';
+      document.getElementById('toolDesc').value = '';
+      document.getElementById('toolModal').classList.remove('hidden');
+    }
+
+    function editTool(id) {
+      const tool = state.tools.find(t => t.id === id);
+      if (!tool) return;
+      document.getElementById('toolModalTitle').textContent = 'Edit Item';
+      document.getElementById('toolId').value = tool.id;
+      document.getElementById('toolType').value = tool.type;
+      document.getElementById('toolName').value = tool.name;
+      document.getElementById('toolUrl').value = tool.url;
+      document.getElementById('toolTag').value = tool.tag || '';
+      document.getElementById('toolDesc').value = tool.desc || '';
+      document.getElementById('toolModal').classList.remove('hidden');
+    }
+
+    function closeToolModal() {
+      document.getElementById('toolModal').classList.add('hidden');
+    }
+
+    function saveTool(e) {
+      e.preventDefault();
+      const id = document.getElementById('toolId').value;
+      const item = {
+        id: id || 'tool-' + Date.now(),
+        type: document.getElementById('toolType').value,
+        name: document.getElementById('toolName').value.trim(),
+        url: document.getElementById('toolUrl').value.trim(),
+        tag: document.getElementById('toolTag').value.trim(),
+        desc: document.getElementById('toolDesc').value.trim()
+      };
+
+      if (id) {
+        const idx = state.tools.findIndex(t => t.id === id);
+        if (idx > -1) state.tools[idx] = item;
+      } else {
+        state.tools.unshift(item);
+      }
+
+      saveState();
+      renderTools();
+      if (item.type === 'app') {
+        openAppRunner(item.id);
+      }
+      closeToolModal();
+    }
+
+    function deleteTool(id) {
+      if (!confirm('Remove this item from your hub?')) return;
+      state.tools = state.tools.filter(t => t.id !== id);
+      saveState();
+      renderTools();
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('hub_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `command-centre-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === 'object') {
+            state = { ...DEFAULT_STATE, ...imported };
+            saveState();
+            init();
+          }
+        } catch (err) {
+          alert('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function init() {
+      if (localStorage.getItem('hub_theme') === 'light') {
+        document.documentElement.classList.remove('dark');
+      }
+      document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-GB', {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+      });
+      document.getElementById('pinboardNotes').value = state.pinboard || '';
+      renderAvailabilityBoards();
+      renderCustomerLoadsOverview();
+      renderTools();
+      renderChecklist();
+      renderWatchlist();
+      renderTasks();
+      renderFocus();
+
+      // Sync PBN Watchlist, UK/Ireland Firebase Boards & Google Sheet Customer Loads
+      syncWatchlistFromGitHub();
+      syncAvailabilityBoards();
+      syncCustomerLoads();
+      setInterval(() => {
+        syncWatchlistFromGitHub();
+        syncAvailabilityBoards();
+        syncCustomerLoads();
+      }, 15000);
+
+      const initialApp = state.tools.find(t => t.id === state.activeAppId && t.type === 'app') || state.tools.find(t => t.type === 'app');
+      if (initialApp) {
+        document.getElementById('activeAppTitle').textContent = initialApp.name;
+        document.getElementById('activeAppTag').textContent = initialApp.tag || 'App';
+        document.getElementById('activeAppExternalLink').href = initialApp.url;
+        document.getElementById('mainAppFrame').src = getEmbeddableUrl(initialApp.url);
+      }
+
+      switchTab('overview');
+    }
+
+    init();
+  </script>
+</body>
+</html>
