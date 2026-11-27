@@ -36,13 +36,18 @@
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       
-      <!-- Brand / Title -->
+      <!-- Brand / Title + Team Sync Pill -->
       <div class="flex items-center gap-3 shrink-0">
         <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
         </div>
         <div>
-          <h1 class="text-base font-bold tracking-tight leading-none">Command Centre</h1>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight leading-none">Command Centre</h1>
+            <span id="teamSyncBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              Team Syncing...
+            </span>
+          </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" id="currentDate"></p>
         </div>
       </div>
@@ -198,7 +203,6 @@
             </div>
           </div>
 
-          <!-- Chronological Customer Loads Table -->
           <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -210,9 +214,7 @@
                   <th class="py-2.5 px-3.5 w-24 text-right">Region</th>
                 </tr>
               </thead>
-              <tbody id="overviewCustomerLoadsBody" class="divide-y divide-slate-200/70 dark:divide-slate-800/80 text-xs">
-                <!-- Populated dynamically via syncCustomerLoads() -->
-              </tbody>
+              <tbody id="overviewCustomerLoadsBody" class="divide-y divide-slate-200/70 dark:divide-slate-800/80 text-xs"></tbody>
             </table>
           </div>
         </div>
@@ -224,7 +226,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold">Custom Gems</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Your specialized AI assistants and prompt workflows</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Shared team AI assistants and prompt workflows</p>
           </div>
           <div class="flex items-center gap-2">
             <input type="text" id="searchGems" oninput="renderTools()" placeholder="Filter Gems..." class="text-sm px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
@@ -239,7 +241,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold">Web Apps &amp; Tools</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Run your Streamlit tools and web apps directly inside the Command Centre</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Run your tools and web apps directly inside the Command Centre</p>
           </div>
           <div class="flex items-center gap-2">
             <input type="text" id="searchApps" oninput="renderTools()" placeholder="Filter Apps..." class="text-sm px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
@@ -275,7 +277,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: TASKS (Daily Operations Checklist + General Backlog) -->
+      <!-- TAB 4: TASKS (Shared Team Daily Operations Checklist + General Backlog) -->
       <section id="tab-tasks" class="tab-panel hidden space-y-6">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
@@ -284,7 +286,7 @@
                 <h2 class="text-xl font-bold">Daily Operations Checklist</h2>
                 <span id="dailyProgressBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">0 / 0 Done</span>
               </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Daily checks, Customs compliance, and Friday weekly bookings</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Live shared checklist across the team — Daily checks, Customs compliance &amp; Friday bookings</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -346,13 +348,13 @@
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-              <h3 class="text-base font-bold">Ad-Hoc Tasks &amp; Backlog</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">"I'll get to this" — one-off items, build ideas, and follow-ups</p>
+              <h3 class="text-base font-bold">Shared Team Backlog</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">"We'll get to this" — one-off items, build ideas, and follow-ups</p>
             </div>
           </div>
 
           <form onsubmit="addTask(event)" class="flex flex-col sm:flex-row gap-2 mb-4">
-            <input type="text" id="newTaskInput" required placeholder="Add a one-off task..." class="flex-1 text-sm px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
+            <input type="text" id="newTaskInput" required placeholder="Add a shared team task..." class="flex-1 text-sm px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
             <select id="newTaskTag" class="text-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none">
               <option value="Next Up">Next Up</option>
               <option value="Build / Dev">Build / Dev</option>
@@ -402,10 +404,10 @@
 
     </main>
 
-    <!-- Right Compact Sidebar: 1. Active Focus -> 2. Customs Watchlist -> 3. Quick Notes -->
+    <!-- Right Compact Sidebar: 1. Active Focus (Shared) -> 2. Customs Watchlist (Live) -> 3. Quick Notes (Shared) -->
     <aside class="w-full lg:w-80 xl:w-88 shrink-0 space-y-4">
       
-      <!-- 1. Compact Active Focus Widget -->
+      <!-- 1. Compact Active Focus Widget (Live Shared Across Team) -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
@@ -416,7 +418,7 @@
         </div>
 
         <form onsubmit="addFocusItem(event)" class="flex gap-1.5 mb-3">
-          <input type="text" id="focusInput" placeholder="Pin a priority..." class="flex-1 text-xs px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
+          <input type="text" id="focusInput" placeholder="Pin a team priority..." class="flex-1 text-xs px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
           <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-xs font-medium">+</button>
         </form>
 
@@ -450,16 +452,16 @@
         </div>
       </div>
 
-      <!-- 3. Quick Notes / Scratchpad (Pinboard) -->
+      <!-- 3. Quick Notes / Scratchpad (Shared Team Handover Notes) -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
         <div class="flex items-center justify-between mb-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-            Quick Notes (Pinboard)
+            Team Handover Notes
           </h3>
-          <span id="pinSavedBadge" class="text-[10px] text-emerald-500 opacity-0 transition-opacity">Saved</span>
+          <span id="pinSavedBadge" class="text-[10px] text-emerald-500 opacity-0 transition-opacity">Synced</span>
         </div>
-        <textarea id="pinboardNotes" rows="5" oninput="savePinboard()" placeholder="Sticky note scratchpad for handover notes, driver numbers, or reminders..." class="w-full text-xs leading-relaxed p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500 resize-y"></textarea>
+        <textarea id="pinboardNotes" rows="5" oninput="handlePinboardInput()" onfocus="isEditingNotes = true" onblur="isEditingNotes = false; pushSharedHubState();" placeholder="Shared shift handover notes, driver numbers, or reminders..." class="w-full text-xs leading-relaxed p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500 resize-y"></textarea>
       </div>
 
     </aside>
@@ -556,15 +558,17 @@
 
   <script>
     // =========================================================================
-    // LIVE DATA ENDPOINTS (PBN Watchlist + UK/IRL Firebase + Customer Loads Sheet)
+    // LIVE DATA ENDPOINTS (Shared Team Hub + PBN + UK/IRL Boards + Customer Loads)
     // =========================================================================
-    const PBN_GITHUB_USER         = "leebyrne-ux";
-    const PBN_GITHUB_REPO         = "pbn-checker";
-    const PBN_BRANCH              = "main";
-    const WATCHLIST_RAW_URL       = `https://raw.githubusercontent.com/${PBN_GITHUB_USER}/${PBN_GITHUB_REPO}/${PBN_BRANCH}/watchlist.json`;
+    const SHARED_HUB_FIREBASE_URL = "https://uk-transport-availability-default-rtdb.europe-west1.firebasedatabase.app/command-centre.json";
 
-    const UK_FIREBASE_URL         = "https://uk-transport-availability-default-rtdb.europe-west1.firebasedatabase.app/board.json";
-    const IRL_FIREBASE_URL        = "https://all-ireland-board-default-rtdb.europe-west1.firebasedatabase.app/ireland-board.json";
+    const PBN_GITHUB_USER          = "leebyrne-ux";
+    const PBN_GITHUB_REPO          = "pbn-checker";
+    const PBN_BRANCH               = "main";
+    const WATCHLIST_RAW_URL        = `https://raw.githubusercontent.com/${PBN_GITHUB_USER}/${PBN_GITHUB_REPO}/${PBN_BRANCH}/watchlist.json`;
+
+    const UK_FIREBASE_URL          = "https://uk-transport-availability-default-rtdb.europe-west1.firebasedatabase.app/board.json";
+    const IRL_FIREBASE_URL         = "https://all-ireland-board-default-rtdb.europe-west1.firebasedatabase.app/ireland-board.json";
 
     const CUSTOMER_LOADS_SHEET_URL = "https://script.google.com/macros/s/AKfycbwxkNpkkLEikyTNEqVbXdW0_RWsz6pxwEuNYW-dUZbMzLFl2n-C8jcwWZPPwDOjgE4c/exec";
 
@@ -600,6 +604,57 @@
       { id: 'dc-27', section: 'Friday', time: 'Anytime', task: 'Update TATA Wednesfield Sheet', assignedTo: '', completedBy: '', notes: '', priority: 'normal' }
     ];
 
+    const DEFAULT_TOOLS = [
+      {
+        id: 'app-customer-loads',
+        type: 'app',
+        name: 'Customer Availability & Loads',
+        url: 'https://leebyrne-ux.github.io/Customer-Availability/',
+        tag: 'Operations',
+        desc: 'Backup customer load offer intake, email drop parser, and team board.'
+      },
+      {
+        id: 'app-pbn',
+        type: 'app',
+        name: 'PBN Check',
+        url: 'https://dderkqcjb4rxkvxmjeyk7a.streamlit.app/',
+        tag: 'Customs',
+        desc: 'Pre-Boarding Notification check & watchlist of trailers called to customs.'
+      },
+      {
+        id: 'app-cldn',
+        type: 'app',
+        name: 'CLDN Manifest Check',
+        url: 'https://cldn-manifest-f6fuiwdwot3smepdbuecg8.streamlit.app/',
+        tag: 'Operations',
+        desc: 'Verify and check CLDN shipping manifests directly inside the Command Centre.'
+      },
+      {
+        id: 'app-uk-map',
+        type: 'app',
+        name: 'UK Availability Map',
+        url: 'https://leebyrne-ux.github.io/UK-Availability-Map/',
+        tag: 'Coverage',
+        desc: 'Interactive UK regional availability map.'
+      },
+      {
+        id: 'app-irl-map',
+        type: 'app',
+        name: 'Ireland Availability Map',
+        url: 'https://leebyrne-ux.github.io/Irl-Availability-Map/',
+        tag: 'Coverage',
+        desc: 'Interactive Ireland regional availability map.'
+      },
+      {
+        id: 'gem-sample-1',
+        type: 'gem',
+        name: 'Operations & Offer Builder Gem',
+        url: 'https://gemini.google.com',
+        tag: 'Strategy',
+        desc: 'Paste your direct Gem URL here via Edit to launch straight into your custom Gem.'
+      }
+    ];
+
     const DEFAULT_STATE = {
       activeAppId: 'app-customer-loads',
       boards: {
@@ -607,56 +662,7 @@
         irl: { fleet: [], offers: [], statuses: {} }
       },
       customerLoads: [],
-      tools: [
-        {
-          id: 'app-customer-loads',
-          type: 'app',
-          name: 'Customer Availability & Loads',
-          url: 'https://leebyrne-ux.github.io/Customer-Availability/',
-          tag: 'Operations',
-          desc: 'Backup customer load offer intake, email drop parser, and team board.'
-        },
-        {
-          id: 'app-pbn',
-          type: 'app',
-          name: 'PBN Check',
-          url: 'https://dderkqcjb4rxkvxmjeyk7a.streamlit.app/',
-          tag: 'Customs',
-          desc: 'Pre-Boarding Notification check & watchlist of trailers called to customs.'
-        },
-        {
-          id: 'app-cldn',
-          type: 'app',
-          name: 'CLDN Manifest Check',
-          url: 'https://cldn-manifest-f6fuiwdwot3smepdbuecg8.streamlit.app/',
-          tag: 'Operations',
-          desc: 'Verify and check CLDN shipping manifests directly inside the Command Centre.'
-        },
-        {
-          id: 'app-uk-map',
-          type: 'app',
-          name: 'UK Availability Map',
-          url: 'https://leebyrne-ux.github.io/UK-Availability-Map/',
-          tag: 'Coverage',
-          desc: 'Interactive UK regional availability map.'
-        },
-        {
-          id: 'app-irl-map',
-          type: 'app',
-          name: 'Ireland Availability Map',
-          url: 'https://leebyrne-ux.github.io/Irl-Availability-Map/',
-          tag: 'Coverage',
-          desc: 'Interactive Ireland regional availability map.'
-        },
-        {
-          id: 'gem-sample-1',
-          type: 'gem',
-          name: 'Operations & Offer Builder Gem',
-          url: 'https://gemini.google.com',
-          tag: 'Strategy',
-          desc: 'Paste your direct Gem URL here via Edit to launch straight into your custom Gem.'
-        }
-      ],
+      tools: DEFAULT_TOOLS,
       dailyChecklist: DEFAULT_DAILY_CHECKLIST,
       watchlist: [],
       tasks: [
@@ -666,21 +672,126 @@
         { id: 'f-1', text: 'Monitor PBN Customs Watchlist', done: false },
         { id: 'f-2', text: 'Complete Daily & Customs Checklist', done: false }
       ],
-      pinboard: '• Use this scratchpad for shift handover notes, driver contact details, or quick reminders.\n• Everything saves automatically in your browser.'
+      pinboard: '• Shared team handover notes — edits here sync automatically across all users.'
     };
 
-    const STORAGE_KEY = 'lee_command_centre_v15';
+    const STORAGE_KEY = 'lee_command_centre_v16';
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_STATE;
     if (!state.dailyChecklist) state.dailyChecklist = DEFAULT_DAILY_CHECKLIST;
     if (!state.watchlist) state.watchlist = [];
     if (!state.boards) state.boards = DEFAULT_STATE.boards;
     if (!state.customerLoads) state.customerLoads = [];
+    if (!state.tools || !state.tools.length) state.tools = DEFAULT_TOOLS;
     if (!state.activeAppId) state.activeAppId = 'app-customer-loads';
 
     let currentChecklistSectionFilter = 'ALL';
+    let isEditingNotes = false;
+    let isPushingShared = false;
+    let lastSharedSnapshot = '';
+    let notesDebounceTimer = null;
 
-    function saveState() {
+    function saveLocalState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // --- Shared Team Cloud Sync (Daily Checklist, Active Focus, Notes, Gems/Apps, Backlog) ---
+    function getSharedPayload() {
+      return {
+        dailyChecklist: state.dailyChecklist,
+        focus: state.focus,
+        pinboard: state.pinboard,
+        tasks: state.tasks,
+        tools: state.tools,
+        updated: Date.now()
+      };
+    }
+
+    function setTeamSyncStatus(label, ok = true) {
+      const el = document.getElementById('teamSyncBadge');
+      if (!el) return;
+      el.textContent = label;
+      el.className = ok
+        ? 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+        : 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
+    }
+
+    async function pushSharedHubState() {
+      saveLocalState();
+      const payload = getSharedPayload();
+      const compareObj = { ...payload };
+      delete compareObj.updated;
+      lastSharedSnapshot = JSON.stringify(compareObj);
+
+      isPushingShared = true;
+      setTeamSyncStatus('Saving...', false);
+
+      try {
+        const res = await fetch(SHARED_HUB_FIREBASE_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setTeamSyncStatus('Team Live', true);
+
+        const badge = document.getElementById('pinSavedBadge');
+        if (badge) {
+          badge.classList.remove('opacity-0');
+          clearTimeout(window.pinTimer);
+          window.pinTimer = setTimeout(() => badge.classList.add('opacity-0'), 1400);
+        }
+      } catch (err) {
+        setTeamSyncStatus('Offline (Local)', false);
+      } finally {
+        isPushingShared = false;
+      }
+    }
+
+    async function pullSharedHubState() {
+      if (isPushingShared) return;
+
+      try {
+        const res = await fetch(`${SHARED_HUB_FIREBASE_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remote = await res.json();
+
+        // First-time seed: if cloud node is empty, upload initial defaults so all users start with it
+        if (!remote || typeof remote !== 'object' || !Array.isArray(remote.dailyChecklist)) {
+          await pushSharedHubState();
+          return;
+        }
+
+        const compareObj = {
+          dailyChecklist: remote.dailyChecklist || DEFAULT_DAILY_CHECKLIST,
+          focus: Array.isArray(remote.focus) ? remote.focus : [],
+          pinboard: typeof remote.pinboard === 'string' ? remote.pinboard : '',
+          tasks: Array.isArray(remote.tasks) ? remote.tasks : [],
+          tools: Array.isArray(remote.tools) && remote.tools.length ? remote.tools : DEFAULT_TOOLS
+        };
+
+        const snap = JSON.stringify(compareObj);
+        if (snap !== lastSharedSnapshot) {
+          lastSharedSnapshot = snap;
+          state.dailyChecklist = compareObj.dailyChecklist;
+          state.focus = compareObj.focus;
+          state.tasks = compareObj.tasks;
+          state.tools = compareObj.tools;
+          if (!isEditingNotes) {
+            state.pinboard = compareObj.pinboard;
+            const notesEl = document.getElementById('pinboardNotes');
+            if (notesEl) notesEl.value = state.pinboard;
+          }
+          saveLocalState();
+          renderChecklist();
+          renderFocus();
+          renderTasks();
+          renderTools();
+        }
+
+        setTeamSyncStatus('Team Live', true);
+      } catch (err) {
+        setTeamSyncStatus('Offline (Local)', false);
+      }
     }
 
     // --- Date & Location Helpers for Chronological Customer Loads ---
@@ -810,7 +921,7 @@
 
         if (Array.isArray(data)) {
           state.customerLoads = data;
-          saveState();
+          saveLocalState();
           renderCustomerLoadsOverview();
 
           if (statusEl) {
@@ -830,7 +941,6 @@
       const badge = document.getElementById('customerLoadsCountBadge');
       if (!tbody) return;
 
-      // Filter to Available loads and sort chronologically (soonest collection date first)
       const available = (state.customerLoads || [])
         .filter(l => (l.status || 'Available') === 'Available')
         .sort((a, b) => {
@@ -939,12 +1049,12 @@
 
           if (data && typeof data === 'object') {
             state.boards[t.key] = parseBoardPayload(data);
-            saveState();
+            saveLocalState();
             renderAvailabilityBoards();
             if (badge) badge.textContent = 'Crew Live';
           } else {
             state.boards[t.key] = { fleet: [], offers: [], statuses: {} };
-            saveState();
+            saveLocalState();
             renderAvailabilityBoards();
             if (badge) badge.textContent = 'Crew Live';
           }
@@ -1042,7 +1152,7 @@
       });
     }
 
-    // --- Direct GitHub Sync for Customs Watchlist (Sidebar Only, Pure Auto-Sync) ---
+    // --- Direct GitHub Sync for Customs Watchlist ---
     async function syncWatchlistFromGitHub(manual = false) {
       const syncLabel = document.getElementById('pbnSyncStatus');
 
@@ -1073,7 +1183,7 @@
             };
           });
 
-          saveState();
+          saveLocalState();
           renderWatchlist();
 
           if (syncLabel) {
@@ -1272,25 +1382,25 @@
       const item = state.dailyChecklist.find(i => i.id === id);
       if (!item) return;
       item[field] = value;
-      saveState();
       renderChecklist();
+      pushSharedHubState();
     }
 
     function resetDailyChecklist() {
-      if (!confirm('Reset all "Completed By" statuses and daily notes for a new day? (Your "Assigned To" defaults will stay intact.)')) return;
+      if (!confirm('Reset all "Completed By" statuses and daily notes across the team for a new day? (Your "Assigned To" defaults will stay intact.)')) return;
       state.dailyChecklist.forEach(item => {
         item.completedBy = '';
         item.notes = '';
       });
-      saveState();
       renderChecklist();
+      pushSharedHubState();
     }
 
     function deleteChecklistItem(id) {
-      if (!confirm('Remove this checklist row?')) return;
+      if (!confirm('Remove this checklist row for all users?')) return;
       state.dailyChecklist = state.dailyChecklist.filter(i => i.id !== id);
-      saveState();
       renderChecklist();
+      pushSharedHubState();
     }
 
     function openChecklistModal() {
@@ -1318,8 +1428,8 @@
         notes: '',
         priority: document.getElementById('chkPriority').value
       });
-      saveState();
       renderChecklist();
+      pushSharedHubState();
       closeChecklistModal();
     }
 
@@ -1328,7 +1438,7 @@
       if (!app) return;
 
       state.activeAppId = app.id;
-      saveState();
+      saveLocalState();
 
       document.getElementById('activeAppTitle').textContent = app.name;
       document.getElementById('activeAppTag').textContent = app.tag || 'App';
@@ -1373,7 +1483,7 @@
       }).join('');
     }
 
-    // --- Render Sidebar Customs Watchlist (Read-Only Live Feed) ---
+    // --- Render Sidebar Customs Watchlist ---
     function renderWatchlist() {
       const container = document.getElementById('watchlistItems');
       const badge = document.getElementById('watchlistCount');
@@ -1465,7 +1575,7 @@
     function renderTasks() {
       const list = document.getElementById('tasksList');
       if (!state.tasks.length) {
-        list.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">No ad-hoc tasks queued up right now.</p>`;
+        list.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">No shared backlog tasks queued up right now.</p>`;
         return;
       }
 
@@ -1492,21 +1602,21 @@
       if (!input.value.trim()) return;
       state.tasks.unshift({ id: 't-' + Date.now(), text: input.value.trim(), tag, done: false });
       input.value = '';
-      saveState();
       renderTasks();
+      pushSharedHubState();
     }
 
     function toggleTask(id) {
       const task = state.tasks.find(t => t.id === id);
       if (task) task.done = !task.done;
-      saveState();
       renderTasks();
+      pushSharedHubState();
     }
 
     function deleteTask(id) {
       state.tasks = state.tasks.filter(t => t.id !== id);
-      saveState();
       renderTasks();
+      pushSharedHubState();
     }
 
     function renderFocus() {
@@ -1532,30 +1642,30 @@
       if (!input.value.trim()) return;
       state.focus.push({ id: 'f-' + Date.now(), text: input.value.trim(), done: false });
       input.value = '';
-      saveState();
       renderFocus();
+      pushSharedHubState();
     }
 
     function toggleFocus(id) {
       const item = state.focus.find(f => f.id === id);
       if (item) item.done = !item.done;
-      saveState();
       renderFocus();
+      pushSharedHubState();
     }
 
     function deleteFocus(id) {
       state.focus = state.focus.filter(f => f.id !== id);
-      saveState();
       renderFocus();
+      pushSharedHubState();
     }
 
-    function savePinboard() {
+    function handlePinboardInput() {
       state.pinboard = document.getElementById('pinboardNotes').value;
-      saveState();
-      const badge = document.getElementById('pinSavedBadge');
-      badge.classList.remove('opacity-0');
-      clearTimeout(window.pinTimer);
-      window.pinTimer = setTimeout(() => badge.classList.add('opacity-0'), 1200);
+      saveLocalState();
+      clearTimeout(notesDebounceTimer);
+      notesDebounceTimer = setTimeout(() => {
+        pushSharedHubState();
+      }, 700);
     }
 
     function openToolModal(defaultType = 'app') {
@@ -1605,8 +1715,8 @@
         state.tools.unshift(item);
       }
 
-      saveState();
       renderTools();
+      pushSharedHubState();
       if (item.type === 'app') {
         openAppRunner(item.id);
       }
@@ -1614,10 +1724,10 @@
     }
 
     function deleteTool(id) {
-      if (!confirm('Remove this item from your hub?')) return;
+      if (!confirm('Remove this item from the shared team hub?')) return;
       state.tools = state.tools.filter(t => t.id !== id);
-      saveState();
       renderTools();
+      pushSharedHubState();
     }
 
     function toggleTheme() {
@@ -1644,8 +1754,8 @@
           const imported = JSON.parse(e.target.result);
           if (imported && typeof imported === 'object') {
             state = { ...DEFAULT_STATE, ...imported };
-            saveState();
             init();
+            pushSharedHubState();
           }
         } catch (err) {
           alert('Invalid JSON backup file.');
@@ -1676,15 +1786,18 @@
       renderTasks();
       renderFocus();
 
-      // Sync PBN Watchlist, UK/Ireland Firebase Boards & Google Sheet Customer Loads
+      // Pull shared team state (Checklist, Focus, Handover Notes, Gems/Apps) + External Feeds
+      pullSharedHubState();
       syncWatchlistFromGitHub();
       syncAvailabilityBoards();
       syncCustomerLoads();
+
       setInterval(() => {
+        pullSharedHubState();
         syncWatchlistFromGitHub();
         syncAvailabilityBoards();
         syncCustomerLoads();
-      }, 15000);
+      }, 6000);
 
       const initialApp = state.tools.find(t => t.id === state.activeAppId && t.type === 'app') || state.tools.find(t => t.type === 'app');
       if (initialApp) {
