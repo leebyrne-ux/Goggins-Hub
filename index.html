@@ -193,6 +193,9 @@
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Live backup customer load offers ordered chronologically by collection date</p>
             </div>
             <div class="flex items-center gap-2">
+              <button onclick="configureCustomerLoadsUrl()" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Set Google Apps Script Web App URL">
+                ⚙ Sheet URL
+              </button>
               <button onclick="syncCustomerLoads(true)" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Sync Customer Loads">
                 ↻ Sync
               </button>
@@ -570,7 +573,8 @@
     const UK_FIREBASE_URL          = "https://uk-transport-availability-default-rtdb.europe-west1.firebasedatabase.app/board.json";
     const IRL_FIREBASE_URL         = "https://all-ireland-board-default-rtdb.europe-west1.firebasedatabase.app/ireland-board.json";
 
-    const CUSTOMER_LOADS_SHEET_URL = "https://script.google.com/macros/s/AKfycbwxkNpkkLEikyTNEqVbXdW0_RWsz6pxwEuNYW-dUZbMzLFl2n-C8jcwWZPPwDOjgE4c/exec";
+    const DEFAULT_CUSTOMER_LOADS_URL = "https://script.google.com/macros/s/AKfycbwxkNpkkLEikyTNEqVbXdW0_RWsz6pxwEuNYW-dUZbMzLFl2n-C8jcwWZPPwDOjgE4c/exec";
+    let CUSTOMER_LOADS_SHEET_URL     = localStorage.getItem('backup_loads_sheet_webhook_v3') || DEFAULT_CUSTOMER_LOADS_URL;
 
     const INITIALS = ['CM', 'CP', 'LB', 'PB', 'SW', 'N/A'];
 
@@ -694,6 +698,21 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function configureCustomerLoadsUrl() {
+      const updated = prompt(
+        'Paste your Google Apps Script Web App URL (ending in /exec):',
+        CUSTOMER_LOADS_SHEET_URL
+      );
+      if (updated === null) return;
+      const clean = updated.trim();
+      if (clean) {
+        CUSTOMER_LOADS_SHEET_URL = clean;
+        localStorage.setItem('backup_loads_sheet_webhook_v3', clean);
+        pushSharedHubState();
+        syncCustomerLoads(true);
+      }
+    }
+
     // --- Shared Team Cloud Sync (Daily Checklist, Active Focus, Notes, Gems/Apps, Backlog) ---
     function getSharedPayload() {
       return {
@@ -702,6 +721,7 @@
         pinboard: state.pinboard,
         tasks: state.tasks,
         tools: state.tools,
+        customerLoadsWebhook: CUSTOMER_LOADS_SHEET_URL,
         updated: Date.now()
       };
     }
@@ -755,7 +775,6 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const remote = await res.json();
 
-        // First-time seed: if cloud node is empty, upload initial defaults so all users start with it
         if (!remote || typeof remote !== 'object' || !Array.isArray(remote.dailyChecklist)) {
           await pushSharedHubState();
           return;
@@ -766,7 +785,8 @@
           focus: Array.isArray(remote.focus) ? remote.focus : [],
           pinboard: typeof remote.pinboard === 'string' ? remote.pinboard : '',
           tasks: Array.isArray(remote.tasks) ? remote.tasks : [],
-          tools: Array.isArray(remote.tools) && remote.tools.length ? remote.tools : DEFAULT_TOOLS
+          tools: Array.isArray(remote.tools) && remote.tools.length ? remote.tools : DEFAULT_TOOLS,
+          customerLoadsWebhook: remote.customerLoadsWebhook || CUSTOMER_LOADS_SHEET_URL
         };
 
         const snap = JSON.stringify(compareObj);
@@ -776,6 +796,11 @@
           state.focus = compareObj.focus;
           state.tasks = compareObj.tasks;
           state.tools = compareObj.tools;
+          if (compareObj.customerLoadsWebhook && compareObj.customerLoadsWebhook !== CUSTOMER_LOADS_SHEET_URL) {
+            CUSTOMER_LOADS_SHEET_URL = compareObj.customerLoadsWebhook;
+            localStorage.setItem('backup_loads_sheet_webhook_v3', CUSTOMER_LOADS_SHEET_URL);
+            syncCustomerLoads();
+          }
           if (!isEditingNotes) {
             state.pinboard = compareObj.pinboard;
             const notesEl = document.getElementById('pinboardNotes');
@@ -914,10 +939,21 @@
       const statusEl = document.getElementById('customerLoadsSyncStatus');
       if (manual && statusEl) statusEl.textContent = '• Syncing...';
 
+      // Also check if user saved a newer URL in localStorage from Customer-Availability
+      const latestStoredUrl = localStorage.getItem('backup_loads_sheet_webhook_v3');
+      if (latestStoredUrl && latestStoredUrl !== CUSTOMER_LOADS_SHEET_URL) {
+        CUSTOMER_LOADS_SHEET_URL = latestStoredUrl;
+      }
+
       try {
-        const res = await fetch(`${CUSTOMER_LOADS_SHEET_URL}?t=${Date.now()}`);
+        const separator = CUSTOMER_LOADS_SHEET_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${CUSTOMER_LOADS_SHEET_URL}${separator}t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const text = await res.text();
+        const data = JSON.parse(text);
 
         if (Array.isArray(data)) {
           state.customerLoads = data;
@@ -930,8 +966,14 @@
           }
         }
       } catch (err) {
+        // Fallback: if browser blocks cross-origin Apps Script redirect, read local shared cache if available
+        const localFallback = JSON.parse(localStorage.getItem('backup_customer_loads_v3') || 'null');
+        if (Array.isArray(localFallback) && localFallback.length > 0 && (!state.customerLoads || state.customerLoads.length === 0)) {
+          state.customerLoads = localFallback;
+          renderCustomerLoadsOverview();
+        }
         if (statusEl) {
-          statusEl.textContent = `• Sync error (${err.message})`;
+          statusEl.textContent = `• Sync notice: check Sheet URL or Apps Script "Anyone" access (${err.message})`;
         }
       }
     }
@@ -1786,7 +1828,6 @@
       renderTasks();
       renderFocus();
 
-      // Pull shared team state (Checklist, Focus, Handover Notes, Gems/Apps) + External Feeds
       pullSharedHubState();
       syncWatchlistFromGitHub();
       syncAvailabilityBoards();
