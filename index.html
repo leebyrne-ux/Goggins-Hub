@@ -153,15 +153,26 @@
               </button>
             </div>
 
-            <!-- All-Ireland Board Card -->
+            <!-- All-Ireland Board Card (With Map 1: Today / Map 2: Tomorrow Switch) -->
             <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-slate-50/70 dark:bg-slate-950/80 flex flex-col justify-between gap-4">
               <div>
-                <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">
                   <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span id="irlBoardDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                     <h3 class="text-sm font-bold">All-Ireland Board</h3>
                   </div>
+
                   <div class="flex items-center gap-2">
+                    <!-- Today / Tomorrow Toggle -->
+                    <div class="inline-flex items-center bg-slate-200/80 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-300/70 dark:border-slate-800">
+                      <button type="button" id="irlDayBtn-today" onclick="switchIrlOverviewDay('today')" class="px-2 py-0.5 rounded-md text-[10.5px] font-bold transition-all bg-white dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shadow-2xs">
+                        Today
+                      </button>
+                      <button type="button" id="irlDayBtn-tomorrow" onclick="switchIrlOverviewDay('tomorrow')" class="px-2 py-0.5 rounded-md text-[10.5px] font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+                        Tomorrow
+                      </button>
+                    </div>
+
                     <span id="irlBoardSyncBadge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Connecting...</span>
                     <a href="https://leebyrne-ux.github.io/Irl-Availability-Map/" target="_blank" rel="noopener" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" title="Open Ireland Map in New Window">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -172,8 +183,8 @@
                 <div id="irlBoardContent" class="pt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
               </div>
 
-              <button onclick="switchTab('irl-map')" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
-                Launch Interactive Ireland Map
+              <button id="irlMapLaunchBtn" onclick="openIrelandMapTab()" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                <span id="irlMapLaunchLabel">Launch Interactive Ireland Map (Today)</span>
                 <span>→</span>
               </button>
             </div>
@@ -401,7 +412,7 @@
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
             </a>
           </div>
-          <iframe src="https://leebyrne-ux.github.io/Irl-Availability-Map/" class="w-full flex-1 border-0" title="Ireland Availability Map"></iframe>
+          <iframe id="irlMapFrame" src="https://leebyrne-ux.github.io/Irl-Availability-Map/" class="w-full flex-1 border-0" title="Ireland Availability Map"></iframe>
         </div>
       </section>
 
@@ -561,17 +572,19 @@
 
   <script>
     // =========================================================================
-    // LIVE DATA ENDPOINTS (Shared Team Hub + PBN + UK/IRL Boards + Customer Loads)
+    // LIVE DATA ENDPOINTS (Shared Team Hub + PBN + UK/IRL Today & Tomorrow + Loads)
     // =========================================================================
-    const SHARED_HUB_FIREBASE_URL = "https://uk-transport-availability-default-rtdb.europe-west1.firebasedatabase.app/command-centre.json";
+    const SHARED_HUB_FIREBASE_URL    = "https://uk-transport-availability-default-rtdb.europe-west1.firebasedatabase.app/command-centre.json";
 
-    const PBN_GITHUB_USER          = "leebyrne-ux";
-    const PBN_GITHUB_REPO          = "pbn-checker";
-    const PBN_BRANCH               = "main";
-    const WATCHLIST_RAW_URL        = `https://raw.githubusercontent.com/${PBN_GITHUB_USER}/${PBN_GITHUB_REPO}/${PBN_BRANCH}/watchlist.json`;
+    const PBN_GITHUB_USER            = "leebyrne-ux";
+    const PBN_GITHUB_REPO            = "pbn-checker";
+    const PBN_BRANCH                 = "main";
+    const WATCHLIST_API_URL          = `https://api.github.com/repos/${PBN_GITHUB_USER}/${PBN_GITHUB_REPO}/contents/watchlist.json?ref=${PBN_BRANCH}`;
+    const WATCHLIST_RAW_URL          = `https://raw.githubusercontent.com/${PBN_GITHUB_USER}/${PBN_GITHUB_REPO}/${PBN_BRANCH}/watchlist.json`;
 
-    const UK_FIREBASE_URL          = "https://uk-transport-availability-default-rtdb.europe-west1.firebasedatabase.app/board.json";
-    const IRL_FIREBASE_URL         = "https://all-ireland-board-default-rtdb.europe-west1.firebasedatabase.app/ireland-board.json";
+    const UK_FIREBASE_URL            = "https://uk-transport-availability-default-rtdb.europe-west1.firebasedatabase.app/board.json";
+    const IRL_TODAY_FIREBASE_URL     = "https://all-ireland-board-default-rtdb.europe-west1.firebasedatabase.app/ireland-board.json";
+    const IRL_TOMORROW_FIREBASE_URL  = "https://all-ireland-board-default-rtdb.europe-west1.firebasedatabase.app/ireland-board-tomorrow.json";
 
     const DEFAULT_CUSTOMER_LOADS_URL = "https://script.google.com/macros/s/AKfycbwxkNpkkLEikyTNEqVbXdW0_RWsz6pxwEuNYW-dUZbMzLFl2n-C8jcwWZPPwDOjgE4c/exec";
     let CUSTOMER_LOADS_SHEET_URL     = localStorage.getItem('backup_loads_sheet_webhook_v3') || DEFAULT_CUSTOMER_LOADS_URL;
@@ -647,7 +660,7 @@
         name: 'Ireland Availability Map',
         url: 'https://leebyrne-ux.github.io/Irl-Availability-Map/',
         tag: 'Coverage',
-        desc: 'Interactive Ireland regional availability map.'
+        desc: 'Interactive Ireland regional availability map (Today & Tomorrow).'
       },
       {
         id: 'gem-sample-1',
@@ -661,9 +674,11 @@
 
     const DEFAULT_STATE = {
       activeAppId: 'app-customer-loads',
+      irlSelectedDay: 'today',
       boards: {
         uk: { fleet: [], offers: [], statuses: {} },
-        irl: { fleet: [], offers: [], statuses: {} }
+        irlToday: { fleet: [], offers: [], statuses: {} },
+        irlTomorrow: { fleet: [], offers: [], statuses: {} }
       },
       customerLoads: [],
       tools: DEFAULT_TOOLS,
@@ -679,11 +694,12 @@
       pinboard: '• Shared team handover notes — edits here sync automatically across all users.'
     };
 
-    const STORAGE_KEY = 'lee_command_centre_v16';
+    const STORAGE_KEY = 'lee_command_centre_v17';
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_STATE;
     if (!state.dailyChecklist) state.dailyChecklist = DEFAULT_DAILY_CHECKLIST;
     if (!state.watchlist) state.watchlist = [];
-    if (!state.boards) state.boards = DEFAULT_STATE.boards;
+    if (!state.boards || !state.boards.irlToday) state.boards = DEFAULT_STATE.boards;
+    if (!state.irlSelectedDay) state.irlSelectedDay = 'today';
     if (!state.customerLoads) state.customerLoads = [];
     if (!state.tools || !state.tools.length) state.tools = DEFAULT_TOOLS;
     if (!state.activeAppId) state.activeAppId = 'app-customer-loads';
@@ -696,6 +712,60 @@
 
     function saveLocalState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // --- All-Ireland Today / Tomorrow Switcher ---
+    function switchIrlOverviewDay(day) {
+      state.irlSelectedDay = (day === 'tomorrow') ? 'tomorrow' : 'today';
+      try { sessionStorage.setItem('ie_active_day', state.irlSelectedDay); } catch (e) {}
+      saveLocalState();
+      updateIrlDaySwitchUI();
+      renderAvailabilityBoards();
+      syncAvailabilityBoards();
+    }
+
+    function updateIrlDaySwitchUI() {
+      const isTom = state.irlSelectedDay === 'tomorrow';
+      const btnToday = document.getElementById('irlDayBtn-today');
+      const btnTom = document.getElementById('irlDayBtn-tomorrow');
+      const dot = document.getElementById('irlBoardDot');
+      const badge = document.getElementById('irlBoardSyncBadge');
+      const launchBtn = document.getElementById('irlMapLaunchBtn');
+      const launchLbl = document.getElementById('irlMapLaunchLabel');
+
+      if (btnToday && btnTom) {
+        btnToday.className = !isTom
+          ? 'px-2 py-0.5 rounded-md text-[10.5px] font-bold transition-all bg-white dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shadow-2xs'
+          : 'px-2 py-0.5 rounded-md text-[10.5px] font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+        btnTom.className = isTom
+          ? 'px-2 py-0.5 rounded-md text-[10.5px] font-bold transition-all bg-white dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 shadow-2xs'
+          : 'px-2 py-0.5 rounded-md text-[10.5px] font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+      }
+
+      if (dot) {
+        dot.className = isTom ? 'w-2.5 h-2.5 rounded-full bg-amber-500' : 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+      }
+
+      if (badge) {
+        badge.className = isTom
+          ? 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+          : 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+      }
+
+      if (launchBtn && launchLbl) {
+        launchBtn.className = isTom
+          ? 'w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5'
+          : 'w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5';
+        launchLbl.textContent = isTom
+          ? 'Launch Interactive Ireland Map (Tomorrow)'
+          : 'Launch Interactive Ireland Map (Today)';
+      }
+    }
+
+    function openIrelandMapTab() {
+      try { sessionStorage.setItem('ie_active_day', state.irlSelectedDay); } catch (e) {}
+      switchTab('irl-map');
+      reloadIframe('irlMapFrame');
     }
 
     function configureCustomerLoadsUrl() {
@@ -939,7 +1009,6 @@
       const statusEl = document.getElementById('customerLoadsSyncStatus');
       if (manual && statusEl) statusEl.textContent = '• Syncing...';
 
-      // Also check if user saved a newer URL in localStorage from Customer-Availability
       const latestStoredUrl = localStorage.getItem('backup_loads_sheet_webhook_v3');
       if (latestStoredUrl && latestStoredUrl !== CUSTOMER_LOADS_SHEET_URL) {
         CUSTOMER_LOADS_SHEET_URL = latestStoredUrl;
@@ -966,7 +1035,6 @@
           }
         }
       } catch (err) {
-        // Fallback: if browser blocks cross-origin Apps Script redirect, read local shared cache if available
         const localFallback = JSON.parse(localStorage.getItem('backup_customer_loads_v3') || 'null');
         if (Array.isArray(localFallback) && localFallback.length > 0 && (!state.customerLoads || state.customerLoads.length === 0)) {
           state.customerLoads = localFallback;
@@ -1053,7 +1121,7 @@
       }).join('');
     }
 
-    // --- Helper: Parse Firebase /board.json & /ireland-board.json payloads ---
+    // --- Helper: Parse Firebase /board.json & /ireland-board*.json payloads ---
     function parseBoardPayload(data) {
       const rawAvail = String(data?.avail || "");
       const rawLoads = String(data?.loads || "");
@@ -1072,16 +1140,17 @@
       return { fleet, offers, statuses };
     }
 
-    // --- Live Firebase Sync for UK & All-Ireland Transport Boards ---
+    // --- Live Firebase Sync for UK & All-Ireland (Today & Tomorrow) Transport Boards ---
     async function syncAvailabilityBoards(manual = false) {
       const targets = [
         { key: 'uk', url: UK_FIREBASE_URL, badgeId: 'ukBoardSyncBadge' },
-        { key: 'irl', url: IRL_FIREBASE_URL, badgeId: 'irlBoardSyncBadge' }
+        { key: 'irlToday', url: IRL_TODAY_FIREBASE_URL, badgeId: state.irlSelectedDay === 'today' ? 'irlBoardSyncBadge' : null },
+        { key: 'irlTomorrow', url: IRL_TOMORROW_FIREBASE_URL, badgeId: state.irlSelectedDay === 'tomorrow' ? 'irlBoardSyncBadge' : null }
       ];
 
       for (const t of targets) {
         if (!t.url) continue;
-        const badge = document.getElementById(t.badgeId);
+        const badge = t.badgeId ? document.getElementById(t.badgeId) : null;
         if (manual && badge) badge.textContent = 'Syncing...';
 
         try {
@@ -1091,26 +1160,26 @@
 
           if (data && typeof data === 'object') {
             state.boards[t.key] = parseBoardPayload(data);
-            saveLocalState();
-            renderAvailabilityBoards();
-            if (badge) badge.textContent = 'Crew Live';
           } else {
             state.boards[t.key] = { fleet: [], offers: [], statuses: {} };
-            saveLocalState();
-            renderAvailabilityBoards();
-            if (badge) badge.textContent = 'Crew Live';
           }
+          saveLocalState();
+          renderAvailabilityBoards();
+          if (badge) badge.textContent = 'Crew Live';
         } catch (err) {
           if (badge) badge.textContent = 'Sync Err';
         }
       }
     }
 
-    // --- Render UK & All-Ireland Available Fleet & Load Offers ---
+    // --- Render UK & All-Ireland (Active Day) Available Fleet & Load Offers ---
     function renderAvailabilityBoards() {
+      const activeIrlKey = state.irlSelectedDay === 'tomorrow' ? 'irlTomorrow' : 'irlToday';
+      const activeIrlAccent = state.irlSelectedDay === 'tomorrow' ? 'amber' : 'emerald';
+
       const configs = [
         { key: 'uk', containerId: 'ukBoardContent', accent: 'blue' },
-        { key: 'irl', containerId: 'irlBoardContent', accent: 'emerald' }
+        { key: activeIrlKey, containerId: 'irlBoardContent', accent: activeIrlAccent }
       ];
 
       configs.forEach(cfg => {
@@ -1194,7 +1263,7 @@
       });
     }
 
-    // --- Direct GitHub Sync for Customs Watchlist ---
+    // --- Direct GitHub Sync for Customs Watchlist (Uncached API + Raw Fallback) ---
     async function syncWatchlistFromGitHub(manual = false) {
       const syncLabel = document.getElementById('pbnSyncStatus');
 
@@ -1206,8 +1275,16 @@
       if (manual && syncLabel) syncLabel.textContent = "Syncing with GitHub...";
 
       try {
-        const res = await fetch(`${WATCHLIST_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        let res = await fetch(`${WATCHLIST_API_URL}&t=${Date.now()}`, {
+          headers: { 'Accept': 'application/vnd.github.v3.raw' },
+          cache: 'no-store'
+        });
+
+        if (!res.ok) {
+          res = await fetch(`${WATCHLIST_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
         const items = await res.json();
 
         if (Array.isArray(items)) {
@@ -1820,6 +1897,7 @@
         weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
       });
       document.getElementById('pinboardNotes').value = state.pinboard || '';
+      updateIrlDaySwitchUI();
       renderAvailabilityBoards();
       renderCustomerLoadsOverview();
       renderTools();
