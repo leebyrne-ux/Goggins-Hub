@@ -34,7 +34,7 @@
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <div class="max-w-[1840px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       
       <!-- Brand / Title + Team Sync Pill -->
       <div class="flex items-center gap-3 shrink-0">
@@ -94,11 +94,46 @@
     </div>
   </header>
 
-  <!-- Main Workspace Layout -->
-  <div class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+  <!-- 3-Column Workspace Layout: Left (Focus & Handover Notes) | Center (Main Hub) | Right (CLDN Sailings & Customs Watchlist) -->
+  <div class="flex-1 max-w-[1840px] w-full mx-auto px-4 sm:px-6 py-6 flex flex-col xl:flex-row gap-5">
 
-    <!-- Left / Primary Content Area -->
-    <main class="flex-1 min-w-0">
+    <!-- LEFT SIDEBAR: Active Focus & Team Handover Notes -->
+    <aside class="w-full xl:w-72 shrink-0 space-y-4 order-2 xl:order-1">
+      
+      <!-- 1. Compact Active Focus Widget (Live Shared Across Team) -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Active Focus
+          </h3>
+          <button onclick="switchTab('tasks')" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline">Daily Checks</button>
+        </div>
+
+        <form onsubmit="addFocusItem(event)" class="flex gap-1.5 mb-3">
+          <input type="text" id="focusInput" placeholder="Pin a team priority..." class="flex-1 text-xs px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
+          <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-xs font-medium">+</button>
+        </form>
+
+        <ul id="focusList" class="space-y-1.5 text-xs"></ul>
+      </div>
+
+      <!-- 2. Team Handover Notes (Shared Scratchpad) -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            Team Handover Notes
+          </h3>
+          <span id="pinSavedBadge" class="text-[10px] text-emerald-500 opacity-0 transition-opacity">Synced</span>
+        </div>
+        <textarea id="pinboardNotes" rows="8" oninput="handlePinboardInput()" onfocus="isEditingNotes = true" onblur="isEditingNotes = false; pushSharedHubState();" placeholder="Shared shift handover notes, driver numbers, or reminders..." class="w-full text-xs leading-relaxed p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500 resize-y"></textarea>
+      </div>
+
+    </aside>
+
+    <!-- CENTER MAIN WORKSPACE -->
+    <main class="flex-1 min-w-0 order-1 xl:order-2">
 
       <!-- TAB 1: OVERVIEW (Live Firebase Synced Transport Boards + Live Chronological Customer Loads) -->
       <section id="tab-overview" class="tab-panel space-y-6">
@@ -126,7 +161,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 2xl:grid-cols-2 gap-4">
             
             <!-- UK Transport Board Card -->
             <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-slate-50/70 dark:bg-slate-950/80 flex flex-col justify-between gap-4">
@@ -418,25 +453,54 @@
 
     </main>
 
-    <!-- Right Compact Sidebar: 1. Active Focus (Shared) -> 2. Customs Watchlist (Live) -> 3. Quick Notes (Shared) -->
-    <aside class="w-full lg:w-80 xl:w-88 shrink-0 space-y-4">
-      
-      <!-- 1. Compact Active Focus Widget (Live Shared Across Team) -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            Active Focus
+    <!-- RIGHT SIDEBAR: CLDN Sailings (Next 2 Dub <-> Liv) & Customs Watchlist -->
+    <aside class="w-full xl:w-80 shrink-0 space-y-4 order-3">
+
+      <!-- 1. CLDN Sailings (Dublin <-> Liverpool — Next 2 Each Way, Auto-Rolling) -->
+      <div class="bg-white dark:bg-slate-900 border border-sky-500/30 dark:border-sky-500/30 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+            CLDN Sailings
           </h3>
-          <button onclick="switchTab('tasks')" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline">Daily Checks</button>
+          <div class="flex items-center gap-1.5">
+            <button onclick="openCldnModal()" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Paste or edit CLDN timetable">
+              ✎ Edit
+            </button>
+            <button onclick="syncCldnSchedule(true)" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Refresh CLDN Schedule">
+              ↻ Sync
+            </button>
+          </div>
         </div>
 
-        <form onsubmit="addFocusItem(event)" class="flex gap-1.5 mb-3">
-          <input type="text" id="focusInput" placeholder="Pin a team priority..." class="flex-1 text-xs px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500" />
-          <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-xs font-medium">+</button>
-        </form>
+        <p id="cldnSyncStatus" class="text-[10px] text-slate-400 mb-3">Checking upcoming sailings...</p>
 
-        <ul id="focusList" class="space-y-1.5 text-xs"></ul>
+        <div class="space-y-3">
+          <!-- Dublin -> Liverpool -->
+          <div>
+            <div class="flex items-center justify-between text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              <span>Dublin → Liverpool</span>
+              <span class="text-[9.5px] font-semibold text-sky-500">Next 2</span>
+            </div>
+            <div id="cldnDubLivList" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Liverpool -> Dublin -->
+          <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800">
+            <div class="flex items-center justify-between text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              <span>Liverpool → Dublin</span>
+              <span class="text-[9.5px] font-semibold text-sky-500">Next 2</span>
+            </div>
+            <div id="cldnLivDubList" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-[10px] text-slate-400">Auto-advances after departure</span>
+          <a href="https://schedules.cldnroro.co.uk/" target="_blank" rel="noopener" class="text-[11px] font-medium text-sky-600 dark:text-sky-400 hover:underline">
+            CLDN Site ↗
+          </a>
+        </div>
       </div>
 
       <!-- 2. Customs Watchlist (Live Auto-Synced from PBN Checker) -->
@@ -466,22 +530,29 @@
         </div>
       </div>
 
-      <!-- 3. Quick Notes / Scratchpad (Shared Team Handover Notes) -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-            Team Handover Notes
-          </h3>
-          <span id="pinSavedBadge" class="text-[10px] text-emerald-500 opacity-0 transition-opacity">Synced</span>
-        </div>
-        <textarea id="pinboardNotes" rows="5" oninput="handlePinboardInput()" onfocus="isEditingNotes = true" onblur="isEditingNotes = false; pushSharedHubState();" placeholder="Shared shift handover notes, driver numbers, or reminders..." class="w-full text-xs leading-relaxed p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500 resize-y"></textarea>
-      </div>
-
     </aside>
   </div>
 
   <!-- MODALS -->
+  <div id="cldnModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-lg font-bold">CLDN Dublin ↔ Liverpool Schedule</h3>
+        <a href="https://schedules.cldnroro.co.uk/" target="_blank" rel="noopener" class="text-xs text-sky-500 hover:underline">Open schedules.cldnroro.co.uk ↗</a>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+        Copy &amp; paste the timetable text from CLDN (or add lines as <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">DUB-LIV 01/12 20:30 Mazarine</code>). Past sailings drop off automatically and the next 2 show on the Overview.
+      </p>
+      <form onsubmit="saveCldnScheduleManual(event)" class="space-y-3">
+        <textarea id="cldnRawInput" rows="8" placeholder="Paste CLDN schedule rows here, e.g.:&#10;Dublin - Liverpool | Tue 01/12/2026 20:30 | Mazarine&#10;Dublin - Liverpool | Wed 02/12/2026 08:30 | Celine&#10;Liverpool - Dublin | Tue 01/12/2026 21:00 | Delphine&#10;Liverpool - Dublin | Wed 02/12/2026 09:00 | Mazarine" class="w-full text-xs font-mono p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-sky-500"></textarea>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="closeCldnModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-sky-600 hover:bg-sky-500 text-white">Save &amp; Sync Team</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toolModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl">
       <h3 id="toolModalTitle" class="text-lg font-bold mb-4">Add Gem or App</h3>
@@ -572,7 +643,7 @@
 
   <script>
     // =========================================================================
-    // LIVE DATA ENDPOINTS (Shared Team Hub + PBN + UK/IRL Today & Tomorrow + Loads)
+    // LIVE DATA ENDPOINTS
     // =========================================================================
     const SHARED_HUB_FIREBASE_URL    = "https://uk-transport-availability-default-rtdb.europe-west1.firebasedatabase.app/command-centre.json";
 
@@ -680,6 +751,8 @@
         irlToday: { fleet: [], offers: [], statuses: {} },
         irlTomorrow: { fleet: [], offers: [], statuses: {} }
       },
+      cldnRawText: '',
+      cldnSailings: [],
       customerLoads: [],
       tools: DEFAULT_TOOLS,
       dailyChecklist: DEFAULT_DAILY_CHECKLIST,
@@ -694,12 +767,13 @@
       pinboard: '• Shared team handover notes — edits here sync automatically across all users.'
     };
 
-    const STORAGE_KEY = 'lee_command_centre_v17';
+    const STORAGE_KEY = 'lee_command_centre_v18';
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_STATE;
     if (!state.dailyChecklist) state.dailyChecklist = DEFAULT_DAILY_CHECKLIST;
     if (!state.watchlist) state.watchlist = [];
     if (!state.boards || !state.boards.irlToday) state.boards = DEFAULT_STATE.boards;
     if (!state.irlSelectedDay) state.irlSelectedDay = 'today';
+    if (!state.cldnSailings) state.cldnSailings = [];
     if (!state.customerLoads) state.customerLoads = [];
     if (!state.tools || !state.tools.length) state.tools = DEFAULT_TOOLS;
     if (!state.activeAppId) state.activeAppId = 'app-customer-loads';
@@ -712,6 +786,261 @@
 
     function saveLocalState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // =========================================================================
+    // CLDN DUBLIN <-> LIVERPOOL SAILINGS PARSER & AUTO-ROLLOVER
+    // =========================================================================
+    function parseCldnScheduleText(rawInput) {
+      if (!rawInput || !rawInput.trim()) return [];
+      const results = [];
+      const now = new Date();
+
+      // 1. Parse live CLDN HTML schedule table (<tbody class="route" data-route-from="..." data-route-to="...">)
+      if (rawInput.includes('route-departure') || rawInput.includes('data-route-from')) {
+        const doc = new DOMParser().parseFromString(rawInput, 'text/html');
+        const dateByDayId = {};
+
+        doc.querySelectorAll('thead th[id]').forEach(th => {
+          const dayId = th.id.trim().toLowerCase();
+          const m = th.textContent.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+          if (dayId && m) {
+            dateByDayId[dayId] = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+          }
+        });
+
+        doc.querySelectorAll('tbody.route').forEach(tbody => {
+          const from = (tbody.getAttribute('data-route-from') || '').trim().toLowerCase();
+          const to = (tbody.getAttribute('data-route-to') || '').trim().toLowerCase();
+
+          let routeCode = '';
+          if (from === 'dublin' && to === 'liverpool') routeCode = 'DUB-LIV';
+          else if (from === 'liverpool' && to === 'dublin') routeCode = 'LIV-DUB';
+          else return;
+
+          const depCells = Array.from(tbody.querySelectorAll('tr.route-departure td')).slice(2);
+          const arrCells = Array.from(tbody.querySelectorAll('tr.route-arrival td')).slice(2);
+          const vesCells = Array.from(tbody.querySelectorAll('tr.route-vessel td')).slice(1);
+
+          depCells.forEach((td, idx) => {
+            if (td.classList.contains('cancelled')) return;
+            const dayId = (td.getAttribute('headers') || '').trim().toLowerCase();
+            const baseDate = dateByDayId[dayId];
+            const timeMatch = td.textContent.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+
+            if (baseDate && timeMatch) {
+              const dep = new Date(
+                baseDate.getFullYear(),
+                baseDate.getMonth(),
+                baseDate.getDate(),
+                parseInt(timeMatch[1], 10),
+                parseInt(timeMatch[2], 10),
+                0
+              );
+
+              const arrMatch = arrCells[idx]?.textContent.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+              const arrTime = arrMatch ? `${arrMatch[1].padStart(2, '0')}:${arrMatch[2]}` : '';
+              const vessel = (vesCells[idx]?.textContent || '').replace(/\u00a0/g, ' ').trim();
+              const id = `${routeCode}-${dep.getTime()}`;
+
+              if (!results.some(r => r.id === id)) {
+                results.push({
+                  id,
+                  route: routeCode,
+                  depMs: dep.getTime(),
+                  arrTime,
+                  vessel
+                });
+              }
+            }
+          });
+        });
+
+        if (results.length > 0) {
+          return results.sort((a, b) => a.depMs - b.depMs);
+        }
+      }
+
+      // 2. Fallback parser for manual text pasted into the Edit modal
+      const lines = rawInput.replace(/<[^>]+>/g, '\n').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const months = {
+        jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+        apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+        aug: 7, august: 7, sep: 8, sept: 8, september: 8,
+        oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
+      };
+      const vessels = ['Mazarine', 'Celine', 'Delphine', 'Faustine', 'Justine', 'Laureline', 'Hermine', 'Valentine', 'Séverine', 'Severine', 'Capucine', 'Peregrine', 'Victorine', 'Yasmine', 'Melusine', 'Wilhelmine', 'Vespertine', 'Precision', 'Power', 'Progress', 'Performance'];
+      let currentRoute = '';
+      let currentDateObj = null;
+
+      function parseDateToken(str) {
+        const slash = str.match(/\b(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?\b/);
+        if (slash) {
+          const d = parseInt(slash[1], 10);
+          const m = parseInt(slash[2], 10) - 1;
+          let y = slash[3] ? parseInt(slash[3], 10) : now.getFullYear();
+          if (y < 100) y += 2000;
+          if (!slash[3] && now.getMonth() >= 10 && m <= 1) y += 1;
+          return new Date(y, m, d);
+        }
+        const word = str.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?\b/i);
+        if (word) {
+          const d = parseInt(word[1], 10);
+          const m = months[word[2].toLowerCase()];
+          let y = word[3] ? parseInt(word[3], 10) : now.getFullYear();
+          if (!word[3] && now.getMonth() >= 10 && m <= 1) y += 1;
+          return new Date(y, m, d);
+        }
+        return null;
+      }
+
+      for (const line of lines) {
+        const lower = line.toLowerCase();
+        if (/(?:dublin|dub)\s*(?:->|→|-|–|—|to)\s*(?:liverpool|liv)/i.test(lower)) currentRoute = 'DUB-LIV';
+        else if (/(?:liverpool|liv)\s*(?:->|→|-|–|—|to)\s*(?:dublin|dub)/i.test(lower)) currentRoute = 'LIV-DUB';
+
+        const foundDate = parseDateToken(line);
+        if (foundDate) currentDateObj = foundDate;
+
+        const timeMatch = line.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+        if (currentRoute && currentDateObj && timeMatch) {
+          const dep = new Date(
+            currentDateObj.getFullYear(),
+            currentDateObj.getMonth(),
+            currentDateObj.getDate(),
+            parseInt(timeMatch[1], 10),
+            parseInt(timeMatch[2], 10),
+            0
+          );
+          const vesselFound = vessels.find(v => new RegExp(`\\b${v}\\b`, 'i').test(line)) || '';
+          const id = `${currentRoute}-${dep.getTime()}`;
+          if (!results.some(r => r.id === id)) {
+            results.push({ id, route: currentRoute, depMs: dep.getTime(), arrTime: '', vessel: vesselFound });
+          }
+        }
+      }
+
+      return results.sort((a, b) => a.depMs - b.depMs);
+    }
+
+    async function syncCldnSchedule(manual = false) {
+      const statusEl = document.getElementById('cldnSyncStatus');
+      if (manual && statusEl) statusEl.textContent = 'Syncing CLDN schedule...';
+
+      renderCldnSailings();
+
+      if (!CUSTOMER_LOADS_SHEET_URL) return;
+
+      try {
+        const sep = CUSTOMER_LOADS_SHEET_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${CUSTOMER_LOADS_SHEET_URL}${sep}action=cldn&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+
+        if (payload && payload.ok && payload.html) {
+          const parsed = parseCldnScheduleText(payload.html);
+          if (parsed.length > 0) {
+            state.cldnSailings = parsed;
+            saveLocalState();
+            renderCldnSailings();
+            pushSharedHubState();
+            if (statusEl) {
+              const nowStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+              statusEl.textContent = `Live synced • ${nowStr}`;
+            }
+            return;
+          }
+        }
+
+        if (statusEl) {
+          statusEl.textContent = state.cldnSailings.length
+            ? 'Showing saved schedule (auto-rolling)'
+            : 'Click ✎ Edit to paste CLDN timetable';
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = state.cldnSailings.length
+            ? 'Showing saved schedule (auto-rolling)'
+            : 'Click ✎ Edit to paste CLDN timetable';
+        }
+      }
+    }
+
+    function renderCldnSailings() {
+      const dubLivEl = document.getElementById('cldnDubLivList');
+      const livDubEl = document.getElementById('cldnLivDubList');
+      const statusEl = document.getElementById('cldnSyncStatus');
+      if (!dubLivEl || !livDubEl) return;
+
+      const nowMs = Date.now();
+      const allUpcoming = (state.cldnSailings || [])
+        .filter(s => s.depMs > nowMs)
+        .sort((a, b) => a.depMs - b.depMs);
+
+      const dubLivNext2 = allUpcoming.filter(s => s.route === 'DUB-LIV').slice(0, 2);
+      const livDubNext2 = allUpcoming.filter(s => s.route === 'LIV-DUB').slice(0, 2);
+
+      function renderCards(items) {
+        if (!items.length) {
+          return `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 text-[11px] text-slate-400 italic">No upcoming sailings loaded</div>`;
+        }
+        return items.map((s, idx) => {
+          const d = new Date(s.depMs);
+          const dayStr = d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
+          const timeStr = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+          const diffMins = Math.round((s.depMs - nowMs) / 60000);
+          let countdown = '';
+          if (diffMins < 60) countdown = `in ${diffMins}m`;
+          else if (diffMins < 1440) countdown = `in ${Math.floor(diffMins / 60)}h ${diffMins % 60}m`;
+          else countdown = `in ${Math.floor(diffMins / 1440)}d`;
+
+          const isNext = idx === 0;
+          return `
+            <div class="p-2.5 rounded-xl border ${isNext ? 'bg-sky-500/[0.07] border-sky-500/35' : 'bg-slate-50 dark:bg-slate-950 border-slate-200/80 dark:border-slate-800'} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${escapeHtml(dayStr)} • ${escapeHtml(timeStr)}</span>
+                </div>
+                <div class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                  ${s.vessel ? `MV ${escapeHtml(s.vessel)}` : 'CLDN RoRo'}${s.arrTime ? ` • Arr ${escapeHtml(s.arrTime)}` : ''}
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isNext ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                ${countdown}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      dubLivEl.innerHTML = renderCards(dubLivNext2);
+      livDubEl.innerHTML = renderCards(livDubNext2);
+
+      if (statusEl && allUpcoming.length > 0 && statusEl.textContent.includes('Checking')) {
+        statusEl.textContent = 'Auto-rolling next 2 sailings';
+      }
+    }
+
+    function openCldnModal() {
+      document.getElementById('cldnRawInput').value = state.cldnRawText || '';
+      document.getElementById('cldnModal').classList.remove('hidden');
+    }
+
+    function closeCldnModal() {
+      document.getElementById('cldnModal').classList.add('hidden');
+    }
+
+    function saveCldnScheduleManual(e) {
+      e.preventDefault();
+      const raw = document.getElementById('cldnRawInput').value;
+      state.cldnRawText = raw;
+      state.cldnSailings = parseCldnScheduleText(raw);
+      renderCldnSailings();
+      pushSharedHubState();
+      closeCldnModal();
     }
 
     // --- All-Ireland Today / Tomorrow Switcher ---
@@ -783,7 +1112,7 @@
       }
     }
 
-    // --- Shared Team Cloud Sync (Daily Checklist, Active Focus, Notes, Gems/Apps, Backlog) ---
+    // --- Shared Team Cloud Sync (Checklist, Focus, Notes, CLDN Schedule, Gems/Apps, Backlog) ---
     function getSharedPayload() {
       return {
         dailyChecklist: state.dailyChecklist,
@@ -791,6 +1120,8 @@
         pinboard: state.pinboard,
         tasks: state.tasks,
         tools: state.tools,
+        cldnRawText: state.cldnRawText || '',
+        cldnSailings: state.cldnSailings || [],
         customerLoadsWebhook: CUSTOMER_LOADS_SHEET_URL,
         updated: Date.now()
       };
@@ -856,6 +1187,8 @@
           pinboard: typeof remote.pinboard === 'string' ? remote.pinboard : '',
           tasks: Array.isArray(remote.tasks) ? remote.tasks : [],
           tools: Array.isArray(remote.tools) && remote.tools.length ? remote.tools : DEFAULT_TOOLS,
+          cldnRawText: typeof remote.cldnRawText === 'string' ? remote.cldnRawText : '',
+          cldnSailings: Array.isArray(remote.cldnSailings) ? remote.cldnSailings : [],
           customerLoadsWebhook: remote.customerLoadsWebhook || CUSTOMER_LOADS_SHEET_URL
         };
 
@@ -866,6 +1199,8 @@
           state.focus = compareObj.focus;
           state.tasks = compareObj.tasks;
           state.tools = compareObj.tools;
+          state.cldnRawText = compareObj.cldnRawText;
+          state.cldnSailings = compareObj.cldnSailings;
           if (compareObj.customerLoadsWebhook && compareObj.customerLoadsWebhook !== CUSTOMER_LOADS_SHEET_URL) {
             CUSTOMER_LOADS_SHEET_URL = compareObj.customerLoadsWebhook;
             localStorage.setItem('backup_loads_sheet_webhook_v3', CUSTOMER_LOADS_SHEET_URL);
@@ -881,6 +1216,7 @@
           renderFocus();
           renderTasks();
           renderTools();
+          renderCldnSailings();
         }
 
         setTeamSyncStatus('Team Live', true);
@@ -1263,7 +1599,7 @@
       });
     }
 
-    // --- Direct GitHub Sync for Customs Watchlist (Uncached API + Raw Fallback) ---
+    // --- Direct GitHub Sync for Customs Watchlist (Rate-Limit Safe Raw First + Manual API Fallback) ---
     async function syncWatchlistFromGitHub(manual = false) {
       const syncLabel = document.getElementById('pbnSyncStatus');
 
@@ -1275,13 +1611,13 @@
       if (manual && syncLabel) syncLabel.textContent = "Syncing with GitHub...";
 
       try {
-        let res = await fetch(`${WATCHLIST_API_URL}&t=${Date.now()}`, {
-          headers: { 'Accept': 'application/vnd.github.v3.raw' },
-          cache: 'no-store'
-        });
+        let res = await fetch(`${WATCHLIST_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
 
-        if (!res.ok) {
-          res = await fetch(`${WATCHLIST_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok && manual) {
+          res = await fetch(`${WATCHLIST_API_URL}&t=${Date.now()}`, {
+            headers: { 'Accept': 'application/vnd.github.v3.raw' },
+            cache: 'no-store'
+          });
         }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
@@ -1355,6 +1691,7 @@
       if (tabName === 'overview') {
         syncCustomerLoads();
         syncAvailabilityBoards();
+        renderCldnSailings();
       }
     }
 
@@ -1905,18 +2242,29 @@
       renderWatchlist();
       renderTasks();
       renderFocus();
+      renderCldnSailings();
 
       pullSharedHubState();
       syncWatchlistFromGitHub();
       syncAvailabilityBoards();
       syncCustomerLoads();
+      syncCldnSchedule();
 
+      // Poll live data every 6s; re-check sailing rollover every 30s; refresh CLDN HTML every 5m
       setInterval(() => {
         pullSharedHubState();
         syncWatchlistFromGitHub();
         syncAvailabilityBoards();
         syncCustomerLoads();
       }, 6000);
+
+      setInterval(() => {
+        renderCldnSailings();
+      }, 30000);
+
+      setInterval(() => {
+        syncCldnSchedule();
+      }, 300000);
 
       const initialApp = state.tools.find(t => t.id === state.activeAppId && t.type === 'app') || state.tools.find(t => t.type === 'app');
       if (initialApp) {
