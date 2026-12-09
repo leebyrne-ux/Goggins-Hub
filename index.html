@@ -135,7 +135,7 @@
     <!-- CENTER MAIN WORKSPACE -->
     <main class="flex-1 min-w-0 order-1 xl:order-2">
 
-      <!-- TAB 1: OVERVIEW (Live Firebase Synced Transport Boards + Live Chronological Customer Loads) -->
+      <!-- TAB 1: OVERVIEW (Live Firebase Synced Transport Boards + Visual Dispatch Swimlanes) -->
       <section id="tab-overview" class="tab-panel space-y-6">
         
         <!-- Section 1: What is Available (UK & Ireland Transport Boards) -->
@@ -227,18 +227,21 @@
           </div>
         </div>
 
-        <!-- Section 2: What's on Offer (Live Chronological Customer Loads Synced from Google Sheet) -->
+        <!-- Section 2: What's on Offer — Visual Dispatch Swimlanes -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <div class="flex items-center gap-2.5 flex-wrap">
-                <h2 class="text-lg font-bold">What's on Offer — Customer Availability</h2>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-lg font-bold">What's on Offer — Dispatch Swimlanes</h2>
                 <span id="customerLoadsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">0 Available</span>
+                <span id="customerQuotesCountBadge" onclick="openAppRunner('app-customer-loads')" class="cursor-pointer text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20" title="View pending quotes in Customer Loads App">0 Quotes</span>
                 <span id="customerLoadsSyncStatus" class="text-[11px] text-slate-400">• Connecting to Google Sheet...</span>
               </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Live backup customer load offers ordered chronologically by collection date</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Multi-stop customer load offers grouped by dispatch window • Click any card to inspect notes &amp; edit</p>
             </div>
-            <div class="flex items-center gap-2">
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="overviewSwimlaneFilter" oninput="renderCustomerLoadsOverview()" placeholder="Filter customer, stops, HAZ..." class="text-xs px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-indigo-500 w-44 sm:w-52" />
               <button onclick="configureCustomerLoadsUrl()" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Set Google Apps Script Web App URL">
                 ⚙ Sheet URL
               </button>
@@ -246,26 +249,14 @@
                 ↻ Sync
               </button>
               <button onclick="openAppRunner('app-customer-loads')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors flex items-center gap-1.5">
-                Open Customer Loads App
+                Open Loads Board
                 <span>→</span>
               </button>
             </div>
           </div>
 
-          <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  <th class="py-2.5 px-3.5 w-44">Collection / Delivery</th>
-                  <th class="py-2.5 px-3.5">Customer</th>
-                  <th class="py-2.5 px-3.5">Loading From</th>
-                  <th class="py-2.5 px-3.5">Delivery To</th>
-                  <th class="py-2.5 px-3.5 w-24 text-right">Region</th>
-                </tr>
-              </thead>
-              <tbody id="overviewCustomerLoadsBody" class="divide-y divide-slate-200/70 dark:divide-slate-800/80 text-xs"></tbody>
-            </table>
-          </div>
+          <!-- 4-Column Dispatch Swimlanes -->
+          <div id="overviewSwimlanesGrid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-3.5 items-start"></div>
         </div>
 
       </section>
@@ -317,7 +308,7 @@
               </a>
             </div>
           </div>
-          <iframe id="mainAppFrame" src="https://leebyrne-ux.github.io/Customer-Availability/" class="w-full h-[720px] border-0 bg-white dark:bg-slate-950" title="Embedded Application"></iframe>
+          <iframe id="mainAppFrame" src="https://leebyrne-ux.github.io/Customer-Availability/" class="w-full h-[760px] border-0 bg-white dark:bg-slate-950" title="Embedded Application"></iframe>
         </div>
 
         <div class="pt-2">
@@ -533,6 +524,22 @@
     </aside>
   </div>
 
+  <!-- SLIDE-OVER LOAD DETAILS & EMAIL RECALL DRAWER -->
+  <div id="loadDrawerBackdrop" onclick="closeLoadDrawer()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-2xs hidden z-40"></div>
+  <aside id="loadDetailsDrawer" class="fixed top-0 right-0 h-full w-full max-w-lg bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 transform translate-x-full transition-transform duration-200 z-50 flex flex-col">
+    <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="hubDrawerRegionBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">UK</span>
+          <span id="hubDrawerStatusBadge" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Available</span>
+        </div>
+        <h3 id="hubDrawerCustomerTitle" class="font-bold text-base mt-1">Load Details &amp; Email Recall</h3>
+      </div>
+      <button onclick="closeLoadDrawer()" class="text-slate-400 hover:text-white p-1 text-lg font-bold">✕</button>
+    </div>
+    <div id="hubDrawerBody" class="p-5 space-y-4 overflow-y-auto flex-1 text-sm"></div>
+  </aside>
+
   <!-- MODALS -->
   <div id="cldnModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-xl">
@@ -659,6 +666,7 @@
 
     const DEFAULT_CUSTOMER_LOADS_URL = "https://script.google.com/macros/s/AKfycbwxkNpkkLEikyTNEqVbXdW0_RWsz6pxwEuNYW-dUZbMzLFl2n-C8jcwWZPPwDOjgE4c/exec";
     let CUSTOMER_LOADS_SHEET_URL     = localStorage.getItem('backup_loads_sheet_webhook_v3') || DEFAULT_CUSTOMER_LOADS_URL;
+    const DELEGATED_GMAIL_PATH       = localStorage.getItem('backup_loads_gmail_user_idx_v1') || 'u/0/d/AEoRXRS6OoOoize3RR-2f7449sa1ukgBN3hcTmSKI6BLLvn_M9Sg';
 
     const INITIALS = ['CM', 'CP', 'LB', 'PB', 'SW', 'N/A'];
 
@@ -699,7 +707,7 @@
         name: 'Customer Availability & Loads',
         url: 'https://leebyrne-ux.github.io/Customer-Availability/',
         tag: 'Operations',
-        desc: 'Backup customer load offer intake, email drop parser, and team board.'
+        desc: 'Swimlanes, Split-Map, multi-stop intake, email drop parser, and quotes board.'
       },
       {
         id: 'app-pbn',
@@ -767,7 +775,7 @@
       pinboard: '• Shared team handover notes — edits here sync automatically across all users.'
     };
 
-    const STORAGE_KEY = 'lee_command_centre_v18';
+    const STORAGE_KEY = 'lee_command_centre_v19';
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_STATE;
     if (!state.dailyChecklist) state.dailyChecklist = DEFAULT_DAILY_CHECKLIST;
     if (!state.watchlist) state.watchlist = [];
@@ -783,6 +791,7 @@
     let isPushingShared = false;
     let lastSharedSnapshot = '';
     let notesDebounceTimer = null;
+    let activeHubDrawerLoadId = null;
 
     function saveLocalState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -796,7 +805,6 @@
       const results = [];
       const now = new Date();
 
-      // 1. Parse live CLDN HTML schedule table (<tbody class="route" data-route-from="..." data-route-to="...">)
       if (rawInput.includes('route-departure') || rawInput.includes('data-route-from')) {
         const doc = new DOMParser().parseFromString(rawInput, 'text/html');
         const dateByDayId = {};
@@ -861,7 +869,6 @@
         }
       }
 
-      // 2. Fallback parser for manual text pasted into the Edit modal
       const lines = rawInput.replace(/<[^>]+>/g, '\n').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const months = {
         jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
@@ -1112,7 +1119,7 @@
       }
     }
 
-    // --- Shared Team Cloud Sync (Checklist, Focus, Notes, CLDN Schedule, Gems/Apps, Backlog) ---
+    // --- Shared Team Cloud Sync ---
     function getSharedPayload() {
       return {
         dailyChecklist: state.dailyChecklist,
@@ -1225,33 +1232,46 @@
       }
     }
 
-    // --- Date & Location Helpers for Chronological Customer Loads ---
+    // =========================================================================
+    // VISUAL DISPATCH SWIMLANES (Synced with Customer Loads Board)
+    // =========================================================================
     function cleanLocationText(loc) {
       return String(loc || '')
-        .replace(/^[:\-\s]+/, '')
-        .replace(/^(?:ex|from|collect(?:ing|ion)?\s+(?:from|in|at)|loading\s+(?:from|in|at)|deliver(?:ed|y|ing)?\s+(?:to|in|at)|tipping\s+(?:in|at)|to)\s*:?\s*/i, '')
+        .replace(/^[:.\-\s]+/, '')
+        .replace(/^(?:ex|from|collect(?:ing|ion)?\s+(?:from|in|at)|loading\s+(?:from|in|at)|deliver(?:ed|y|ing)?\s+(?:to|in|at)|tipping\s+(?:in|at)|to)\s*[.:]?\s*/i, '')
+        .replace(/\.+$/, '')
         .replace(/\s+/g, ' ')
         .trim();
     }
 
+    function splitRouteStops(stopsStr) {
+      return cleanLocationText(stopsStr)
+        .split(/\s*(?:\+|&|\band\b|\/)\s*/i)
+        .map(s => cleanLocationText(s))
+        .filter(Boolean);
+    }
+
     function detectOriginRegion(originStr) {
-      const text = cleanLocationText(originStr).toUpperCase();
+      const text = (cleanLocationText(originStr).split(/\s*\+\s*/)[0] || '').toUpperCase();
       if (!text) return 'UK';
+      if (/\bBT\d{1,2}(?:\s*\d[A-Z]{2})?\b/.test(text)) return 'IRL';
+      if (/\b(?:[A-Z]{2}\d{1,2}[A-Z]?|[B-EG-HJ-MO-SUZ]\d{1,2}[A-Z]?)\s*(?:\d[A-Z]{2})?\b/.test(text)) return 'UK';
+      if (/\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b/.test(text)) return 'UK';
       const irlKeywords = [
         'DUBLIN', 'CORK', 'GALWAY', 'LIMERICK', 'WATERFORD', 'WEXFORD', 'WICKLOW',
         'KILDARE', 'MEATH', 'LOUTH', 'WESTMEATH', 'OFFALY', 'LAOIS', 'KILKENNY',
         'CARLOW', 'TIPPERARY', 'CLARE', 'KERRY', 'MAYO', 'SLIGO', 'LEITRIM',
         'ROSCOMMON', 'LONGFORD', 'CAVAN', 'MONAGHAN', 'DONEGAL', 'RATHCOOLE',
         'DUNDALK', 'DROGHEDA', 'NAAS', 'ATHLONE', 'ENNIS', 'TRALEE', 'KILLARNEY',
-        'SHANNON', 'ROSSLARE', 'IRELAND', 'ROI', 'EIRE', 'BELFAST', 'NEWRY', 'DERRY'
+        'SHANNON', 'ROSSLARE', 'IRELAND', 'ROI', 'EIRE', 'BELFAST', 'NEWRY', 'DERRY',
+        'LARNE', 'WARRENPOINT', 'LUSK', 'SWORDS', 'DONABATE', 'KILKELLY'
       ];
       if (irlKeywords.some(k => text.includes(k))) return 'IRL';
-      if (/\b[ACDEFHKNPRTVWXY]\d{2}(?:\s*[0-9ACDEFHKNPRTVWXY]{4})?\b/.test(text)) return 'IRL';
-      if (/\bBT\d{1,2}(?:\s*\d[A-Z]{2})?\b/.test(text)) return 'IRL';
+      if (/\b[ACDEFHKNPRTVWXY]\d{2}\s*[0-9ACDEFHKNPRTVWXY]{4}\b/.test(text) || /\b[ACDFHKNPRTVXY]\d{2}\b/.test(text)) return 'IRL';
       return 'UK';
     }
 
-    function formatCleanDateDisplay(val) {
+    function formatCleanDateDisplay(val, includeTime = false) {
       if (!val) return '';
       const str = String(val).trim();
       const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?Z?)?$/);
@@ -1265,6 +1285,7 @@
           const yyyy = d.getFullYear();
           const hh = pad(d.getHours());
           const min = pad(d.getMinutes());
+          if (includeTime) return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
           if (hh === '00' && min === '00') return `${shortDays[d.getDay()]} ${dd}/${mm}/${yyyy}`;
           return `${shortDays[d.getDay()]} ${dd}/${mm}/${yyyy} ${hh}:${min}`;
         }
@@ -1272,18 +1293,18 @@
       return str;
     }
 
+    function isFlexibleDateWindow(dateStr) {
+      return /this\s+week|next\s+week|thu\s*\/\s*fri|thurs|or\s+(?:mon|tue|wed|thu|fri)|early\s+next|open|tbc|asap|flex/i.test(String(dateStr || ''));
+    }
+
     function parseFreightDateMs(dateStr, fallbackTimestampStr) {
-      if (!dateStr || /open|tbc|asap|yearly|202\d\s+rate/i.test(dateStr)) return null;
+      if (!dateStr || /open|tbc|asap|yearly|202\d\s+rate|this\s+week|next\s+week|or|flex/i.test(dateStr)) return null;
       const str = String(dateStr).trim();
       const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (isoMatch) {
         return new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10)).getTime();
       }
       const parenClean = str.replace(/\([^)]*\)/g, '').trim();
-      const directParsed = new Date(parenClean);
-      if (!isNaN(directParsed.getTime()) && /\d{4}/.test(parenClean) && !/\d{1,2}\/\d{1,2}\/\d{4}/.test(parenClean)) {
-        return new Date(directParsed.getFullYear(), directParsed.getMonth(), directParsed.getDate()).getTime();
-      }
       let refYear = new Date().getFullYear();
       let refMonth = new Date().getMonth();
       if (fallbackTimestampStr) {
@@ -1340,8 +1361,212 @@
       );
     }
 
-    // --- Live Google Sheet Sync for "What's on Offer — Customer Availability" ---
+    function classifyLoadSwimlane(load) {
+      const colStr = String(load.collectionDate || load.requestedDate || '').trim();
+      if (isNextWorkingDayLoad(load) || /\btomorrow\b/i.test(colStr)) return 'nextDay';
+      if (isFlexibleDateWindow(colStr) && !/next\s+week/i.test(colStr)) return 'flexible';
+      const ms = parseFreightDateMs(colStr, load.offerDate || load.emailTimestamp);
+      if (ms !== null) {
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const diffDays = Math.round((ms - todayStart) / 86400000);
+        if (diffDays <= 1) return 'nextDay';
+        if (diffDays <= 6) return 'thisWeek';
+        return 'nextWeek';
+      }
+      return 'nextWeek';
+    }
+
+    function buildHubGmailSearchUrl(load) {
+      if (load.mailMsgId && /^https:\/\/mail\.google\.com\//i.test(String(load.mailMsgId).trim())) {
+        return String(load.mailMsgId).trim();
+      }
+      let rawPath = String(localStorage.getItem('backup_loads_gmail_user_idx_v1') || DELEGATED_GMAIL_PATH).trim().replace(/^\/+|\/+$/g, '');
+      if (rawPath.includes('mail.google.com/mail/')) {
+        rawPath = rawPath.split('mail.google.com/mail/')[1].split('/#')[0];
+      }
+      const uPath = rawPath.startsWith('u/') ? rawPath : `u/${rawPath}`;
+      const base = `https://mail.google.com/mail/${uPath}/#search/`;
+
+      const terms = ['in:anywhere'];
+      if (load.mailSubject && String(load.mailSubject).trim()) {
+        const cleanSubj = String(load.mailSubject)
+          .replace(/^(?:Re:|Fwd?:|FW:|RE:)\s*/gi, '')
+          .replace(/^\[Bookings\]\s*/i, '')
+          .replace(/["()]/g, ' ')
+          .trim();
+        if (cleanSubj) terms.push(`"${cleanSubj}"`);
+      }
+      if (load.customer) {
+        const companyPart = String(load.customer).split(/\s*[—–-]\s*/)[0].trim();
+        if (companyPart && !/phone\s*call/i.test(companyPart)) {
+          terms.push(companyPart.split(/\s+/)[0]);
+        }
+      }
+      if (terms.length > 1) return base + encodeURIComponent(terms.join(' '));
+      return base + encodeURIComponent(`in:anywhere ${cleanLocationText(load.origin).split('+')[0].trim()}`);
+    }
+
+    function openHubLoadEmail(id) {
+      const load = (state.customerLoads || []).find(l => String(l.id) === String(id));
+      if (load) window.open(buildHubGmailSearchUrl(load), '_blank');
+    }
+
+    async function markHubLoadDone(id) {
+      const idx = (state.customerLoads || []).findIndex(l => String(l.id) === String(id));
+      if (idx === -1) return;
+      state.customerLoads[idx].status = 'Claimed';
+      saveLocalState();
+      renderCustomerLoadsOverview();
+
+      if (CUSTOMER_LOADS_SHEET_URL) {
+        try {
+          await fetch(CUSTOMER_LOADS_SHEET_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'updateStatus', id, status: 'Claimed' })
+          });
+        } catch (err) {}
+      }
+    }
+
+    function openLoadDrawer(id) {
+      const l = (state.customerLoads || []).find(x => String(x.id) === String(id));
+      if (!l) return;
+      activeHubDrawerLoadId = String(id);
+
+      const reg = l.region || detectOriginRegion(l.origin);
+      const regBadge = document.getElementById('hubDrawerRegionBadge');
+      regBadge.textContent = `${reg} Map`;
+      regBadge.className = `px-2 py-0.5 rounded text-[10px] font-bold ${reg === 'IRL' ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'}`;
+
+      document.getElementById('hubDrawerStatusBadge').textContent = l.status || 'Available';
+      document.getElementById('hubDrawerCustomerTitle').textContent = l.customer || 'Load Details';
+
+      const origStops = splitRouteStops(l.origin);
+      const destStops = splitRouteStops(l.destination);
+      const offerDt = formatCleanDateDisplay(l.offerDate || l.emailTimestamp || '', true);
+
+      document.getElementById('hubDrawerBody').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Received: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(offerDt || '—')}</strong></div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openHubLoadEmail('${l.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+              Open in Gmail ↗
+            </button>
+            <button type="button" onclick="markHubLoadDone('${l.id}'); closeLoadDrawer();" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              ✓ Mark Done
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Original Email / Call Notes</span>
+            ${l.mailMsgId ? `<span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">Message-ID Saved</span>` : ''}
+          </div>
+          ${l.mailSubject ? `<div class="text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 px-2.5 py-1.5 rounded-lg border border-indigo-500/20">Subject: ${escapeHtml(l.mailSubject)}</div>` : ''}
+          <pre class="whitespace-pre-wrap text-xs font-mono text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 max-h-44 overflow-y-auto">${escapeHtml(l.rawNotes || 'No raw email notes saved for this load.')}</pre>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Edit Load Details</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Customer</label>
+              <input type="text" id="hub-drawer-customer" value="${escapeHtml(l.customer)}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Map Region</label>
+              <select id="hub-drawer-region" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold">
+                <option value="UK" ${reg === 'UK' ? 'selected' : ''}>UK Map</option>
+                <option value="IRL" ${reg === 'IRL' ? 'selected' : ''}>IRL Map</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Collection Date / Window</label>
+              <input type="text" id="hub-drawer-colDate" value="${escapeHtml(l.collectionDate || '')}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Delivery Date</label>
+              <input type="text" id="hub-drawer-delDate" value="${escapeHtml(l.deliveryDate || '')}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Collection Stops (separate with +)</label>
+            <input type="text" id="hub-drawer-origin" value="${escapeHtml(origStops.join(' + '))}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Delivery Stops (separate with +)</label>
+            <input type="text" id="hub-drawer-dest" value="${escapeHtml(destStops.join(' + '))}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold" />
+          </div>
+
+          <div class="flex items-center gap-6 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400 cursor-pointer">
+              <input type="checkbox" id="hub-drawer-haz" ${l.isHaz ? 'checked' : ''} class="rounded text-rose-600" />
+              <span>HAZ / ADR</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400 cursor-pointer">
+              <input type="checkbox" id="hub-drawer-lq" ${l.isLtdQty ? 'checked' : ''} class="rounded text-amber-600" />
+              <span>Ltd Qty (LQ)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeLoadDrawer()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="button" onclick="saveHubDrawerChanges('${l.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Save &amp; Sync Sheet</button>
+        </div>
+      `;
+
+      document.getElementById('loadDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('loadDetailsDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeLoadDrawer() {
+      activeHubDrawerLoadId = null;
+      document.getElementById('loadDrawerBackdrop').classList.add('hidden');
+      document.getElementById('loadDetailsDrawer').classList.add('translate-x-full');
+    }
+
+    async function saveHubDrawerChanges(id) {
+      const idx = (state.customerLoads || []).findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+
+      state.customerLoads[idx] = {
+        ...state.customerLoads[idx],
+        customer: document.getElementById('hub-drawer-customer').value.trim() || state.customerLoads[idx].customer,
+        region: document.getElementById('hub-drawer-region').value,
+        collectionDate: document.getElementById('hub-drawer-colDate').value.trim() || 'Open / TBC',
+        deliveryDate: document.getElementById('hub-drawer-delDate').value.trim(),
+        origin: cleanLocationText(document.getElementById('hub-drawer-origin').value),
+        destination: cleanLocationText(document.getElementById('hub-drawer-dest').value),
+        isHaz: document.getElementById('hub-drawer-haz').checked,
+        isLtdQty: document.getElementById('hub-drawer-lq').checked
+      };
+
+      saveLocalState();
+      renderCustomerLoadsOverview();
+      closeLoadDrawer();
+
+      if (CUSTOMER_LOADS_SHEET_URL) {
+        try {
+          await fetch(CUSTOMER_LOADS_SHEET_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'updateLoad', load: state.customerLoads[idx] })
+          });
+        } catch (err) {}
+      }
+    }
+
+    // --- Live Google Sheet Sync for "What's on Offer — Dispatch Swimlanes" ---
     async function syncCustomerLoads(manual = false) {
+      if (activeHubDrawerLoadId && !manual) return;
       const statusEl = document.getElementById('customerLoadsSyncStatus');
       if (manual && statusEl) statusEl.textContent = '• Syncing...';
 
@@ -1382,13 +1607,98 @@
       }
     }
 
-    function renderCustomerLoadsOverview() {
-      const tbody = document.getElementById('overviewCustomerLoadsBody');
-      const badge = document.getElementById('customerLoadsCountBadge');
-      if (!tbody) return;
+    function renderStopListHtml(stopsStr, type = 'pickup') {
+      const stops = splitRouteStops(stopsStr);
+      if (stops.length === 0) return '<span class="text-slate-400 text-xs">TBC</span>';
+      const dotColor = type === 'pickup' ? 'bg-blue-500' : 'bg-amber-500';
+      return stops.map((s, idx) => `
+        <div class="flex items-start gap-1.5">
+          <span class="mt-1.5 w-1.5 h-1.5 rounded-full ${dotColor} shrink-0"></span>
+          <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+            ${stops.length > 1 ? `<span class="text-[10px] font-bold text-slate-400 mr-1">${idx + 1}.</span>` : ''}${escapeHtml(s)}
+          </span>
+        </div>
+      `).join('');
+    }
 
-      const available = (state.customerLoads || [])
+    function renderSwimlaneCard(l) {
+      const reg = l.region || detectOriginRegion(l.origin);
+      const colDate = formatCleanDateDisplay(String(l.collectionDate || l.requestedDate || 'Open / TBC').replace(/\s*\(Rate Request\)/i, ''));
+      const delDate = formatCleanDateDisplay(String(l.deliveryDate || '').trim());
+      const origStops = splitRouteStops(l.origin);
+      const destStops = splitRouteStops(l.destination);
+      const isMulti = origStops.length > 1 || destStops.length > 1;
+
+      const headerTint = reg === 'IRL'
+        ? 'bg-emerald-500/[0.08] border-b border-emerald-500/20'
+        : 'bg-blue-500/[0.08] border-b border-blue-500/20';
+
+      return `
+        <div onclick="openLoadDrawer('${l.id}')"
+             title="Click card to inspect email notes or edit load"
+             class="group bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 shadow-2xs hover:shadow-md transition cursor-pointer overflow-hidden">
+          <div class="px-2.5 py-1.5 ${headerTint} flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold ${reg === 'IRL' ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'}">${reg}</span>
+              <span class="text-[11px] font-bold text-slate-800 dark:text-slate-100">${escapeHtml(colDate)}</span>
+              ${isMulti ? `<span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">${origStops.length}C / ${destStops.length}D</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1">
+              ${l.isHaz ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">HAZ</span>` : ''}
+              ${l.isLtdQty ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">LQ</span>` : ''}
+            </div>
+          </div>
+
+          <div class="p-2.5 space-y-2">
+            <div class="space-y-1">
+              ${renderStopListHtml(l.origin, 'pickup')}
+              <div class="ml-0.5 border-l border-dashed border-slate-300 dark:border-slate-700 h-1.5"></div>
+              ${renderStopListHtml(l.destination, 'delivery')}
+            </div>
+
+            ${delDate ? `<div class="text-[10.5px] text-slate-500 dark:text-slate-400">Del: <strong class="text-slate-700 dark:text-slate-200">${escapeHtml(delDate)}</strong></div>` : ''}
+
+            <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[11.5px] font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(l.customer || '—')}</div>
+                ${l.mailSubject ? `<div class="text-[10px] text-slate-400 truncate">${escapeHtml(l.mailSubject)}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                <button type="button" onclick="openHubLoadEmail('${l.id}')"
+                        class="px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:bg-indigo-500/10 text-slate-600 dark:text-slate-300 text-[10.5px] font-semibold transition">
+                  Mail
+                </button>
+                <button type="button" onclick="markHubLoadDone('${l.id}')"
+                        title="Clear load off board"
+                        class="px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-semibold transition">
+                  ✓ Done
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCustomerLoadsOverview() {
+      const grid = document.getElementById('overviewSwimlanesGrid');
+      const badge = document.getElementById('customerLoadsCountBadge');
+      const quotesBadge = document.getElementById('customerQuotesCountBadge');
+      if (!grid) return;
+
+      const query = (document.getElementById('overviewSwimlaneFilter')?.value || '').toLowerCase().trim();
+      const allLoads = state.customerLoads || [];
+      const quotesCount = allLoads.filter(l => l.status === 'Quote').length;
+
+      const available = allLoads
         .filter(l => (l.status || 'Available') === 'Available')
+        .filter(l => {
+          if (!query) return true;
+          const colStr = formatCleanDateDisplay(l.collectionDate || l.requestedDate || '');
+          const delStr = formatCleanDateDisplay(l.deliveryDate || '');
+          const hay = `${l.customer} ${l.mailSubject || ''} ${l.rawNotes || ''} ${l.origin} ${l.destination} ${colStr} ${delStr} ${l.isHaz ? 'haz' : ''} ${l.isLtdQty ? 'ltd qty lq' : ''}`.toLowerCase();
+          return hay.includes(query);
+        })
         .sort((a, b) => {
           const colA = a.collectionDate || a.requestedDate || '';
           const colB = b.collectionDate || b.requestedDate || '';
@@ -1402,59 +1712,38 @@
         });
 
       if (badge) badge.textContent = `${available.length} Available`;
+      if (quotesBadge) quotesBadge.textContent = `${quotesCount} Quote${quotesCount === 1 ? '' : 's'}`;
 
-      if (!available.length) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
-              No available customer loads on the board right now. Click <strong>Open Customer Loads App →</strong> to add or drop an email.
-            </td>
-          </tr>
-        `;
-        return;
-      }
+      const nwdLabel = getNextWorkingDay().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
-      tbody.innerHTML = available.map(l => {
-        const colDate = formatCleanDateDisplay(String(l.collectionDate || l.requestedDate || 'Open / TBC').replace(/\s*\(Rate Request\)/i, ''));
-        const delDate = formatCleanDateDisplay(String(l.deliveryDate || '').trim());
-        const cleanOrig = cleanLocationText(l.origin);
-        const cleanDest = cleanLocationText(l.destination);
-        const reg = l.region || detectOriginRegion(cleanOrig);
-        const isNwd = isNextWorkingDayLoad(l);
+      const lanes = [
+        { key: 'nextDay', title: 'Next Working Day', subtitle: nwdLabel, accent: 'border-t-blue-500', items: [] },
+        { key: 'thisWeek', title: 'Rest of This Week', subtitle: 'Confirmed dates', accent: 'border-t-emerald-500', items: [] },
+        { key: 'flexible', title: 'Flexible / Windows', subtitle: 'This week · Thu/Fri', accent: 'border-t-purple-500', items: [] },
+        { key: 'nextWeek', title: 'Next Week / Open', subtitle: 'Forward planning', accent: 'border-t-slate-500', items: [] }
+      ];
 
-        const regBadge = reg === 'IRL'
-          ? `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">IRL</span>`
-          : `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">UK</span>`;
+      available.forEach(l => {
+        const bucket = classifyLoadSwimlane(l);
+        (lanes.find(x => x.key === bucket) || lanes[3]).items.push(l);
+      });
 
-        return `
-          <tr class="transition-colors ${isNwd ? 'bg-blue-500/[0.04] dark:bg-blue-500/[0.05]' : 'hover:bg-slate-50/80 dark:hover:bg-slate-850/50'}">
-            <td class="py-3 px-3.5 align-top">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(colDate)}</span>
-                ${isNwd ? `<span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">Next Day</span>` : ''}
-              </div>
-              ${delDate ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Del: ${escapeHtml(delDate)}</div>` : ''}
-              ${(l.isHaz || l.isLtdQty) ? `
-                <div class="flex items-center gap-1 mt-1">
-                  ${l.isHaz ? `<span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">HAZ</span>` : ''}
-                  ${l.isLtdQty ? `<span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">LTD QTY</span>` : ''}
-                </div>` : ''}
-            </td>
-            <td class="py-3 px-3.5 align-top font-semibold text-slate-800 dark:text-slate-100">
-              ${escapeHtml(l.customer || '—')}
-            </td>
-            <td class="py-3 px-3.5 align-top font-medium text-slate-700 dark:text-slate-200">
-              ${escapeHtml(cleanOrig || '—')}
-            </td>
-            <td class="py-3 px-3.5 align-top font-medium text-slate-700 dark:text-slate-200">
-              ${escapeHtml(cleanDest || '—')}
-            </td>
-            <td class="py-3 px-3.5 align-top text-right">
-              ${regBadge}
-            </td>
-          </tr>
-        `;
-      }).join('');
+      grid.innerHTML = lanes.map(lane => `
+        <div class="bg-slate-100/80 dark:bg-slate-950/80 rounded-2xl p-3 border border-slate-200/80 dark:border-slate-800 border-t-4 ${lane.accent} min-h-[280px]">
+          <div class="flex items-center justify-between mb-2.5 px-0.5">
+            <div>
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">${lane.title}</h3>
+              <p class="text-[10.5px] text-slate-500 dark:text-slate-400">${lane.subtitle}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-800 shadow-2xs">${lane.items.length}</span>
+          </div>
+          <div class="space-y-2.5">
+            ${lane.items.length > 0
+              ? lane.items.map(l => renderSwimlaneCard(l)).join('')
+              : `<div class="text-center py-8 text-[11px] text-slate-400 border border-dashed border-slate-300/80 dark:border-slate-800 rounded-xl">No loads in this window</div>`}
+          </div>
+        </div>
+      `).join('');
     }
 
     // --- Helper: Parse Firebase /board.json & /ireland-board*.json payloads ---
@@ -2250,7 +2539,6 @@
       syncCustomerLoads();
       syncCldnSchedule();
 
-      // Poll live data every 6s; re-check sailing rollover every 30s; refresh CLDN HTML every 5m
       setInterval(() => {
         pullSharedHubState();
         syncWatchlistFromGitHub();
